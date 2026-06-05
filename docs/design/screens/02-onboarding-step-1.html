@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Stoppy Motionator - Onboarding Step 1</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&amp;family=Public+Sans:ital,wght@0,100..900;1,100..900&amp;family=Rubik:ital,wght@0,300..900;1,300..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-container": "#ffc3c2",
+                    "on-primary-fixed-variant": "#5a0f00",
+                    "surface-variant": "#ffd2d1",
+                    "secondary": "#a0373d",
+                    "primary": "#ad2a07",
+                    "primary-dim": "#9a2000",
+                    "on-tertiary-fixed-variant": "#5d1979",
+                    "surface-container-high": "#ffdad9",
+                    "surface-tint": "#ad2a07",
+                    "primary-fixed-dim": "#fa613c",
+                    "secondary-dim": "#902b32",
+                    "error": "#b41340",
+                    "error-dim": "#a70138",
+                    "on-primary-fixed": "#000000",
+                    "background": "#fff4f3",
+                    "tertiary": "#813e9d",
+                    "tertiary-dim": "#733290",
+                    "inverse-on-surface": "#ce8c8b",
+                    "on-secondary-container": "#85232a",
+                    "on-primary-container": "#490a00",
+                    "outline": "#a36767",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary": "#ffefee",
+                    "tertiary-fixed-dim": "#d28aee",
+                    "primary-fixed": "#ff7857",
+                    "on-secondary-fixed": "#6a0e19",
+                    "on-primary": "#ffefec",
+                    "on-error-container": "#510017",
+                    "surface-dim": "#ffc7c6",
+                    "surface-container-low": "#ffedec",
+                    "surface-bright": "#fff4f3",
+                    "secondary-fixed": "#ffc3c2",
+                    "secondary-fixed-dim": "#ffafae",
+                    "on-tertiary-container": "#530c70",
+                    "error-container": "#f74b6d",
+                    "inverse-surface": "#240305",
+                    "primary-container": "#ff7857",
+                    "on-background": "#4e2122",
+                    "on-secondary-fixed-variant": "#912c33",
+                    "tertiary-container": "#e097fd",
+                    "outline-variant": "#e09b9b",
+                    "tertiary-fixed": "#e097fd",
+                    "surface-container": "#ffe1e0",
+                    "surface-container-highest": "#ffd2d1",
+                    "on-surface-variant": "#834c4c",
+                    "surface": "#fff4f3",
+                    "on-surface": "#4e2122",
+                    "inverse-primary": "#f75e39",
+                    "on-error": "#ffefef",
+                    "on-tertiary": "#ffedff",
+                    "on-tertiary-fixed": "#310045"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Rubik", "sans-serif"],
+                    "display": ["Rubik", "sans-serif"],
+                    "body": ["Nunito Sans", "sans-serif"],
+                    "label": ["Public Sans", "sans-serif"]
+            },
+            "keyframes": {
+                'float': {
+                    '0%, 100%': { transform: 'translateY(0)' },
+                    '50%': { transform: 'translateY(-10px)' },
+                }
+            },
+            "animation": {
+                'float': 'float 4s ease-in-out infinite',
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body min-h-[100dvh] w-full flex justify-center antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- Main Mobile Canvas -->
+<main class="w-full max-w-md h-[100dvh] flex flex-col relative bg-background overflow-hidden shadow-2xl sm:border-x sm:border-surface-variant">
+<!-- TopAppBar (from JSON) -->
+<header class="flex items-center justify-between px-4 h-16 w-full max-w-md mx-auto bg-background dark:bg-background flat no shadows z-10 shrink-0">
+<!-- Leading Element (Hidden based on 'No back button' prompt instruction, but structure maintained) -->
+<button aria-hidden="true" class="w-12 h-12 flex items-center justify-center text-primary dark:text-primary-fixed-dim hover:bg-surface-container-low transition-colors active:scale-95 rounded-full invisible">
+<span class="material-symbols-outlined text-2xl">close</span>
+</button>
+<!-- Headline (Empty in JSON) -->
+<div class="font-headline font-bold text-primary dark:text-primary-fixed-dim text-lg flex-1 text-center"></div>
+<!-- Trailing Action -->
+<button class="h-12 px-2 flex items-center justify-center font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors active:scale-95">
+                Skip
+            </button>
+</header>
+<!-- Content Canvas -->
+<div class="flex-1 flex flex-col px-6 pb-8 overflow-y-auto">
+<!-- Illustration Area (Upper 55%) -->
+<div class="flex-shrink-0 h-[45%] min-h-[250px] w-full flex items-center justify-center pt-4 pb-8 relative">
+<!-- Decorative background bloom -->
+<div class="absolute inset-0 bg-gradient-to-b from-surface-container-highest/30 to-transparent rounded-full blur-3xl scale-75 opacity-50 pointer-events-none"></div>
+<img alt="Illustration of a phone setup for stop motion" class="w-full max-w-[280px] h-auto object-contain animate-float drop-shadow-xl z-10" src="assets/img-11.png"/>
+</div>
+<!-- Text & Controls Area -->
+<div class="flex-1 flex flex-col justify-end w-full pb-4 gap-8">
+<!-- Typography -->
+<div class="flex flex-col items-center text-center gap-3">
+<h1 class="font-headline font-extrabold text-3xl tracking-tight text-on-background">
+                        Set the stage
+                    </h1>
+<p class="font-body text-base text-on-surface-variant leading-relaxed max-w-[280px]">
+                        Mount your phone above your scene so it doesn't move between shots.
+                    </p>
+</div>
+<!-- Progress Dots & Primary Action -->
+<div class="flex flex-col items-center gap-8 mt-auto pt-4">
+<!-- Progress Dots -->
+<div aria-valuemax="3" aria-valuemin="1" aria-valuenow="1" class="flex items-center gap-2" role="progressbar">
+<div class="h-2 w-6 bg-primary rounded-full transition-all duration-300"></div>
+<div class="h-2 w-2 bg-surface-variant rounded-full transition-all duration-300"></div>
+<div class="h-2 w-2 bg-surface-variant rounded-full transition-all duration-300"></div>
+</div>
+<!-- Next Button -->
+<button class="w-full h-14 bg-primary text-on-primary rounded-full font-label font-bold text-lg flex items-center justify-center shadow-lg shadow-primary/20 hover:bg-primary-dim hover:shadow-xl active:scale-[0.98] transition-all duration-200">
+                        Next
+                    </button>
+</div>
+</div>
+</div>
+<!-- 
+          BottomNavBar Suppressed: 
+          Rule applied: "Automatic Suppression: You MUST exclude the navigation shell if the page intent is: Linear/Transactional: Login, Sign-up, Onboarding..." 
+        -->
+</main>
+</body></html>

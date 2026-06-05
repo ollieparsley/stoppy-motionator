@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Stoppy Motionator - Audio Mixer</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&amp;family=Public+Sans:wght@500;600;700&amp;family=Rubik:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                            "secondary-dim": "#902b32",
+                            "surface-variant": "#ffd2d1",
+                            "surface-container-low": "#ffedec",
+                            "tertiary-fixed-dim": "#d28aee",
+                            "surface": "#fff4f3",
+                            "surface-container": "#ffe1e0",
+                            "error-dim": "#a70138",
+                            "on-secondary-fixed": "#6a0e19",
+                            "on-surface": "#4e2122",
+                            "secondary-fixed": "#ffc3c2",
+                            "on-tertiary-container": "#530c70",
+                            "inverse-surface": "#240305",
+                            "outline": "#a36767",
+                            "on-tertiary-fixed-variant": "#5d1979",
+                            "on-tertiary-fixed": "#310045",
+                            "background": "#fff4f3",
+                            "primary-fixed-dim": "#fa613c",
+                            "primary-fixed": "#ff7857",
+                            "surface-bright": "#fff4f3",
+                            "surface-dim": "#ffc7c6",
+                            "on-secondary": "#ffefee",
+                            "surface-container-lowest": "#ffffff",
+                            "tertiary": "#813e9d",
+                            "tertiary-fixed": "#e097fd",
+                            "on-background": "#4e2122",
+                            "error": "#b41340",
+                            "primary-container": "#ff7857",
+                            "on-secondary-container": "#85232a",
+                            "on-error-container": "#510017",
+                            "inverse-primary": "#f75e39",
+                            "on-surface-variant": "#834c4c",
+                            "on-primary-container": "#490a00",
+                            "surface-container-highest": "#ffd2d1",
+                            "secondary-container": "#ffc3c2",
+                            "on-primary-fixed-variant": "#5a0f00",
+                            "on-tertiary": "#ffedff",
+                            "secondary-fixed-dim": "#ffafae",
+                            "surface-tint": "#ad2a07",
+                            "tertiary-container": "#e097fd",
+                            "error-container": "#f74b6d",
+                            "on-secondary-fixed-variant": "#912c33",
+                            "on-error": "#ffefef",
+                            "secondary": "#a0373d",
+                            "on-primary-fixed": "#000000",
+                            "on-primary": "#ffefec",
+                            "primary": "#ad2a07",
+                            "primary-dim": "#9a2000",
+                            "inverse-on-surface": "#ce8c8b",
+                            "tertiary-dim": "#733290",
+                            "outline-variant": "#e09b9b",
+                            "surface-container-high": "#ffdad9"
+                    },
+                    "borderRadius": {
+                            "DEFAULT": "0.25rem",
+                            "lg": "0.5rem",
+                            "xl": "0.75rem",
+                            "2xl": "1rem",
+                            "3xl": "1.5rem",
+                            "full": "9999px"
+                    },
+                    "fontFamily": {
+                            "headline": ["Rubik", "sans-serif"],
+                            "display": ["Rubik", "sans-serif"],
+                            "body": ["Nunito Sans", "sans-serif"],
+                            "label": ["Public Sans", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Custom tactile slider styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #ff7857; /* primary-fixed */
+            cursor: pointer;
+            margin-top: -8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:active {
+            transform: scale(1.1);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #ffe1e0; /* surface-container */
+            border-radius: 99px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-black font-body text-on-surface antialiased overflow-hidden select-none">
+<!-- Screen Wrapper -->
+<div class="relative w-full h-[884px] flex flex-col justify-end mx-auto max-w-md shadow-2xl overflow-hidden bg-black">
+<!-- Background "Studio - Capture" View (Blurred & Dimmed) -->
+<div class="absolute inset-0 z-0">
+<img alt="Studio Background" class="w-full h-full object-cover blur-sm opacity-50" src="assets/img-02.png"/>
+</div>
+<!-- Dark Scrim Overlay -->
+<div class="absolute inset-0 bg-inverse-surface/60 z-10 transition-opacity"></div>
+<!-- Audio Mixer Bottom Sheet -->
+<div class="relative z-20 w-full h-[75%] bg-surface rounded-t-[2rem] flex flex-col shadow-[0_-15px_50px_rgba(0,0,0,0.3)] animate-[slideUp_0.3s_ease-out]">
+<!-- Drag Handle -->
+<div class="w-full flex justify-center pt-4 pb-2">
+<div class="w-12 h-1.5 bg-outline-variant/60 rounded-full"></div>
+</div>
+<!-- Header -->
+<div class="flex items-center justify-between px-6 py-2">
+<div class="w-10"></div> <!-- Spacer for center alignment -->
+<h1 class="font-headline font-bold text-2xl text-on-surface tracking-tight">Audio</h1>
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors active:scale-95">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<!-- Scrollable Content Area -->
+<div class="flex-1 overflow-y-auto px-6 py-4 space-y-5 pb-24">
+<!-- Track 1: Narration -->
+<div class="bg-surface-container-lowest rounded-3xl p-5 shadow-sm border border-surface-container-low flex flex-col gap-4 relative overflow-hidden group">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-tertiary-fixed opacity-80"></div>
+<div class="flex justify-between items-center pl-2">
+<span class="font-headline font-semibold text-lg text-on-surface">Narration</span>
+</div>
+<!-- Waveform & Volume Row -->
+<div class="flex items-center gap-4 pl-2">
+<!-- Mock Waveform -->
+<div class="flex-1 h-10 flex items-center gap-[3px] justify-start overflow-hidden">
+<div class="w-1.5 h-3 bg-primary-fixed rounded-full opacity-60"></div>
+<div class="w-1.5 h-6 bg-primary-fixed rounded-full"></div>
+<div class="w-1.5 h-4 bg-primary-fixed rounded-full opacity-80"></div>
+<div class="w-1.5 h-8 bg-primary-fixed rounded-full"></div>
+<div class="w-1.5 h-5 bg-primary-fixed rounded-full opacity-70"></div>
+<div class="w-1.5 h-2 bg-primary-fixed rounded-full opacity-40"></div>
+<div class="w-1.5 h-4 bg-primary-fixed rounded-full opacity-60"></div>
+<div class="w-1.5 h-7 bg-primary-fixed rounded-full"></div>
+<div class="w-1.5 h-3 bg-primary-fixed rounded-full opacity-50"></div>
+<div class="w-1.5 h-9 bg-primary-fixed rounded-full"></div>
+<div class="w-1.5 h-5 bg-primary-fixed rounded-full opacity-80"></div>
+<div class="w-1.5 h-2 bg-primary-fixed rounded-full opacity-30"></div>
+</div>
+<div class="w-24">
+<input class="w-full" max="100" min="0" type="range" value="80"/>
+</div>
+</div>
+<!-- Actions Row -->
+<div class="flex items-center gap-2 pl-2">
+<button aria-label="Mute" class="flex items-center justify-center w-10 h-10 rounded-full bg-primary-container text-on-primary-container transition-transform active:scale-90">
+<span class="material-symbols-outlined text-[20px]" data-icon="volume_off">volume_off</span>
+</button>
+<button class="flex items-center gap-1.5 px-4 h-10 rounded-full bg-surface-container text-on-surface-variant font-label text-sm font-medium hover:bg-surface-container-high transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[18px]" data-icon="headphones">headphones</span> Solo
+                        </button>
+<div class="flex-1"></div>
+<button aria-label="Delete track" class="w-10 h-10 flex items-center justify-center rounded-full text-outline hover:text-error hover:bg-error-container/20 transition-colors active:scale-90">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+<!-- Track 2: Music -->
+<div class="bg-surface-container-lowest rounded-3xl p-5 shadow-sm border border-surface-container-low flex flex-col gap-4 relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-fixed opacity-80"></div>
+<div class="flex justify-between items-center pl-2">
+<span class="font-headline font-semibold text-lg text-on-surface">Music</span>
+</div>
+<!-- Waveform & Volume Row -->
+<div class="flex items-center gap-4 pl-2">
+<!-- Mock Waveform -->
+<div class="flex-1 h-10 flex items-center gap-[3px] justify-start overflow-hidden">
+<div class="w-1.5 h-4 bg-primary-fixed rounded-full opacity-60"></div>
+<div class="w-1.5 h-8 bg-primary-fixed rounded-full"></div>
+<div class="w-1.5 h-10 bg-primary-fixed rounded-full opacity-90"></div>
+<div class="w-1.5 h-6 bg-primary-fixed rounded-full"></div>
+<div class="w-1.5 h-7 bg-primary-fixed rounded-full opacity-70"></div>
+<div class="w-1.5 h-9 bg-primary-fixed rounded-full opacity-80"></div>
+<div class="w-1.5 h-5 bg-primary-fixed rounded-full opacity-60"></div>
+<div class="w-1.5 h-8 bg-primary-fixed rounded-full"></div>
+<div class="w-1.5 h-4 bg-primary-fixed rounded-full opacity-50"></div>
+<div class="w-1.5 h-7 bg-primary-fixed rounded-full"></div>
+<div class="w-1.5 h-6 bg-primary-fixed rounded-full opacity-80"></div>
+<div class="w-1.5 h-9 bg-primary-fixed rounded-full opacity-90"></div>
+</div>
+<div class="w-24">
+<input class="w-full" max="100" min="0" type="range" value="45"/>
+</div>
+</div>
+<!-- Actions Row -->
+<div class="flex items-center gap-2 pl-2">
+<button aria-label="Unmute" class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-transform active:scale-90">
+<span class="material-symbols-outlined text-[20px]" data-icon="volume_up">volume_up</span>
+</button>
+<button class="flex items-center gap-1.5 px-4 h-10 rounded-full bg-surface-container text-on-surface-variant font-label text-sm font-medium hover:bg-surface-container-high transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[18px]" data-icon="headphones">headphones</span> Solo
+                        </button>
+<div class="flex-1"></div>
+<button aria-label="Delete track" class="w-10 h-10 flex items-center justify-center rounded-full text-outline hover:text-error hover:bg-error-container/20 transition-colors active:scale-90">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+<!-- Track 3: Footsteps SFX -->
+<div class="bg-surface-container-lowest rounded-3xl p-5 shadow-sm border border-surface-container-low flex flex-col gap-4 relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary-fixed opacity-80"></div>
+<div class="flex justify-between items-center pl-2">
+<span class="font-headline font-semibold text-lg text-on-surface">Footsteps SFX</span>
+</div>
+<!-- Waveform & Volume Row -->
+<div class="flex items-center gap-4 pl-2">
+<!-- Mock Waveform -->
+<div class="flex-1 h-10 flex items-center gap-[3px] justify-start overflow-hidden">
+<div class="w-1.5 h-2 bg-primary-fixed rounded-full opacity-30"></div>
+<div class="w-1.5 h-2 bg-primary-fixed rounded-full opacity-30"></div>
+<div class="w-1.5 h-8 bg-primary-fixed rounded-full"></div>
+<div class="w-1.5 h-6 bg-primary-fixed rounded-full opacity-80"></div>
+<div class="w-1.5 h-2 bg-primary-fixed rounded-full opacity-30"></div>
+<div class="w-1.5 h-2 bg-primary-fixed rounded-full opacity-30"></div>
+<div class="w-1.5 h-9 bg-primary-fixed rounded-full"></div>
+<div class="w-1.5 h-7 bg-primary-fixed rounded-full opacity-70"></div>
+<div class="w-1.5 h-2 bg-primary-fixed rounded-full opacity-30"></div>
+<div class="w-1.5 h-2 bg-primary-fixed rounded-full opacity-30"></div>
+<div class="w-1.5 h-2 bg-primary-fixed rounded-full opacity-30"></div>
+<div class="w-1.5 h-8 bg-primary-fixed rounded-full opacity-90"></div>
+</div>
+<div class="w-24">
+<input class="w-full" max="100" min="0" type="range" value="60"/>
+</div>
+</div>
+<!-- Actions Row -->
+<div class="flex items-center gap-2 pl-2">
+<button aria-label="Unmute" class="flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface-variant hover:bg-surface-container-high transition-transform active:scale-90">
+<span class="material-symbols-outlined text-[20px]" data-icon="volume_up">volume_up</span>
+</button>
+<button class="flex items-center gap-1.5 px-4 h-10 rounded-full bg-surface-container text-on-surface-variant font-label text-sm font-medium hover:bg-surface-container-high transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[18px]" data-icon="headphones">headphones</span> Solo
+                        </button>
+<div class="flex-1"></div>
+<button aria-label="Delete track" class="w-10 h-10 flex items-center justify-center rounded-full text-outline hover:text-error hover:bg-error-container/20 transition-colors active:scale-90">
+<span class="material-symbols-outlined text-[20px]" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+<!-- Add Track Section -->
+<div class="grid grid-cols-2 gap-4 pt-2">
+<button class="flex flex-col items-center justify-center gap-2 p-5 bg-primary-container text-on-primary-container rounded-3xl hover:opacity-90 active:scale-95 transition-all shadow-sm">
+<span class="material-symbols-outlined text-[32px] mb-1" data-icon="mic" style="font-variation-settings: 'FILL' 1;">mic</span>
+<span class="font-label font-bold text-sm tracking-wide">+ Record with mic</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-2 p-5 bg-secondary-container text-on-secondary-container rounded-3xl hover:opacity-90 active:scale-95 transition-all shadow-sm">
+<span class="material-symbols-outlined text-[32px] mb-1" data-icon="audio_file" style="font-variation-settings: 'FILL' 1;">audio_file</span>
+<span class="font-label font-bold text-sm tracking-wide">+ Import file</span>
+</button>
+</div>
+<!-- Preview Toggle -->
+<div class="flex items-center justify-between p-5 bg-surface-container-lowest border border-surface-container-low rounded-3xl shadow-sm mt-2">
+<span class="font-body font-semibold text-on-surface">Record while previewing</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox" value=""/>
+<div class="w-14 h-8 bg-surface-container peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary-fixed shadow-inner"></div>
+</label>
+</div>
+</div>
+<!-- Master Control Pinned Footer -->
+<div class="absolute bottom-0 left-0 w-full p-6 bg-surface/95 backdrop-blur-md border-t border-surface-container rounded-t-3xl shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+<div class="flex items-center gap-5">
+<div class="w-12 h-12 flex items-center justify-center rounded-full bg-surface-container text-on-surface-variant">
+<span class="material-symbols-outlined text-[28px]" data-icon="volume_up">volume_up</span>
+</div>
+<div class="flex-1 flex flex-col gap-1.5">
+<span class="font-label text-xs font-bold text-on-surface-variant uppercase tracking-widest pl-1">Master</span>
+<input class="w-full" max="100" min="0" type="range" value="85"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+<style>
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+    </style>
+</body></html>

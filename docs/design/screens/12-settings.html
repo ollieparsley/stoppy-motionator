@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Stoppy Motionator - Settings</title>
+<!-- Google Fonts: Rubik, Nunito Sans, Public Sans -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&amp;family=Public+Sans:wght@400;500;600&amp;family=Rubik:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom toggle styling */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: transparent;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: theme('colors.primary');
+        }
+        .toggle-checkbox:checked + .toggle-label:after {
+            transform: translateX(100%);
+            border-color: white;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-dim": "#902b32",
+                        "error-container": "#f74b6d",
+                        "secondary-fixed": "#ffc3c2",
+                        "primary": "#ad2a07",
+                        "on-tertiary-fixed": "#310045",
+                        "on-error-container": "#510017",
+                        "background": "#fff4f3",
+                        "tertiary": "#813e9d",
+                        "on-primary-fixed": "#000000",
+                        "surface-container": "#ffe1e0",
+                        "primary-dim": "#9a2000",
+                        "on-primary-fixed-variant": "#5a0f00",
+                        "tertiary-fixed-dim": "#d28aee",
+                        "surface-container-highest": "#ffd2d1",
+                        "tertiary-fixed": "#e097fd",
+                        "on-secondary": "#ffefee",
+                        "tertiary-container": "#e097fd",
+                        "surface-tint": "#ad2a07",
+                        "tertiary-dim": "#733290",
+                        "on-secondary-fixed-variant": "#912c33",
+                        "primary-container": "#ff7857",
+                        "secondary": "#a0373d",
+                        "on-tertiary-fixed-variant": "#5d1979",
+                        "error-dim": "#a70138",
+                        "outline-variant": "#e09b9b",
+                        "inverse-surface": "#240305",
+                        "inverse-on-surface": "#ce8c8b",
+                        "surface-variant": "#ffd2d1",
+                        "on-surface": "#4e2122",
+                        "surface-container-high": "#ffdad9",
+                        "on-surface-variant": "#834c4c",
+                        "on-primary": "#ffefec",
+                        "inverse-primary": "#f75e39",
+                        "on-secondary-container": "#85232a",
+                        "on-error": "#ffefef",
+                        "on-secondary-fixed": "#6a0e19",
+                        "on-primary-container": "#490a00",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-container": "#ffc3c2",
+                        "primary-fixed": "#ff7857",
+                        "on-background": "#4e2122",
+                        "outline": "#a36767",
+                        "surface-dim": "#ffc7c6",
+                        "surface-container-low": "#ffedec",
+                        "secondary-fixed-dim": "#ffafae",
+                        "surface-bright": "#fff4f3",
+                        "error": "#b41340",
+                        "surface": "#fff4f3",
+                        "on-tertiary": "#ffedff",
+                        "primary-fixed-dim": "#fa613c",
+                        "on-tertiary-container": "#530c70"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1rem",
+                        "3xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Rubik", "sans-serif"],
+                        "display": ["Rubik", "sans-serif"],
+                        "body": ["Nunito Sans", "sans-serif"],
+                        "label": ["Public Sans", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background font-body text-on-surface pb-28 md:pb-8 selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-background w-full flex items-center px-4 py-2 flat no shadows">
+<button aria-label="Back" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors active:scale-95 transition-transform text-primary">
+<span class="material-symbols-outlined text-2xl">arrow_back</span>
+</button>
+<h1 class="ml-2 text-xl font-headline font-bold text-on-surface tracking-tight">Settings</h1>
+</header>
+<main class="max-w-3xl mx-auto px-4 md:px-6 pt-4 space-y-8">
+<!-- Defaults Section -->
+<section class="space-y-3">
+<h2 class="text-sm font-headline font-semibold text-primary px-2 uppercase tracking-wider">Defaults</h2>
+<div class="bg-surface-container-lowest rounded-3xl p-5 shadow-sm space-y-5">
+<!-- Stepper -->
+<div class="flex items-center justify-between">
+<div>
+<p class="font-headline font-medium text-on-surface">Default speed</p>
+<p class="text-sm text-on-surface-variant">Frames per second</p>
+</div>
+<div class="flex items-center bg-surface-container rounded-full p-1 shadow-inner">
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-primary bg-surface-container-lowest shadow-sm active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'wght' 600;">remove</span>
+</button>
+<span class="w-12 text-center font-headline font-bold text-on-surface">12</span>
+<button class="w-8 h-8 rounded-full flex items-center justify-center text-primary bg-surface-container-lowest shadow-sm active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'wght' 600;">add</span>
+</button>
+</div>
+</div>
+<div class="h-px bg-surface-container w-full"></div>
+<!-- Toggle -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline-variant">grid_on</span>
+<div>
+<p class="font-headline font-medium text-on-surface">Grid overlay</p>
+<p class="text-sm text-on-surface-variant">Show rule of thirds in Studio</p>
+</div>
+</div>
+<div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-surface-container-lowest border-4 border-surface-container appearance-none cursor-pointer z-10 transition-transform duration-200 ease-in-out" id="gridToggle" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-6 rounded-full bg-surface-container cursor-pointer transition-colors duration-200 ease-in-out" for="gridToggle"></label>
+</div>
+</div>
+</div>
+</section>
+<!-- Appearance Section -->
+<section class="space-y-3">
+<h2 class="text-sm font-headline font-semibold text-primary px-2 uppercase tracking-wider">Appearance</h2>
+<div class="bg-surface-container-lowest rounded-3xl p-5 shadow-sm">
+<p class="font-headline font-medium text-on-surface mb-4">Theme</p>
+<!-- Segmented Control -->
+<div class="flex bg-surface-container rounded-2xl p-1.5 w-full">
+<button class="flex-1 py-2.5 rounded-xl text-sm font-label font-medium text-on-surface-variant hover:bg-surface-container-highest transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-lg">light_mode</span>
+                        Light
+                    </button>
+<button class="flex-1 py-2.5 rounded-xl text-sm font-label font-medium text-on-surface-variant hover:bg-surface-container-highest transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-lg">dark_mode</span>
+                        Dark
+                    </button>
+<button class="flex-1 py-2.5 rounded-xl text-sm font-label font-bold bg-primary-container text-on-primary-container shadow-sm transition-all flex items-center justify-center gap-2 transform scale-[1.02]">
+<span class="material-symbols-outlined text-lg">smartphone</span>
+                        System
+                    </button>
+</div>
+</div>
+</section>
+<!-- Storage Section -->
+<section class="space-y-3">
+<h2 class="text-sm font-headline font-semibold text-primary px-2 uppercase tracking-wider">Storage</h2>
+<div class="bg-surface-container-lowest rounded-3xl p-5 shadow-sm space-y-6">
+<!-- Visual Bar -->
+<div>
+<div class="flex justify-between items-end mb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">sd_storage</span>
+<p class="font-headline font-medium text-on-surface">Local Storage</p>
+</div>
+<p class="text-sm font-label font-bold text-on-surface"><span class="text-primary">1.2 GB</span> <span class="text-on-surface-variant font-normal">/ 2 GB</span></p>
+</div>
+<div class="w-full bg-surface-container h-3.5 rounded-full overflow-hidden shadow-inner">
+<div class="bg-primary h-full rounded-full" style="width: 60%;"></div>
+</div>
+</div>
+<!-- Projects List -->
+<div class="space-y-4">
+<h3 class="text-xs font-label text-on-surface-variant uppercase tracking-wider">Largest Projects</h3>
+<div class="flex items-center justify-between p-3 rounded-2xl bg-surface-bright hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-tertiary-container text-on-tertiary-container flex items-center justify-center">
+<span class="material-symbols-outlined">movie</span>
+</div>
+<div>
+<p class="font-headline font-medium text-on-surface">Robot Adventure</p>
+<p class="text-xs text-on-surface-variant">Last edited 2 days ago</p>
+</div>
+</div>
+<span class="text-sm font-label font-bold text-on-surface-variant">420 MB</span>
+</div>
+<div class="flex items-center justify-between p-3 rounded-2xl bg-surface-bright hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined">movie</span>
+</div>
+<div>
+<p class="font-headline font-medium text-on-surface">Clay Dino</p>
+<p class="text-xs text-on-surface-variant">Last edited 1 week ago</p>
+</div>
+</div>
+<span class="text-sm font-label font-bold text-on-surface-variant">150 MB</span>
+</div>
+</div>
+<!-- Destructive Action -->
+<button class="w-full py-4 rounded-2xl font-headline font-bold text-center bg-error text-on-error hover:bg-error-dim active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-sm">
+<span class="material-symbols-outlined">delete</span>
+                    Clear all data
+                </button>
+</div>
+</section>
+<!-- About Section -->
+<section class="space-y-3 pb-8">
+<h2 class="text-sm font-headline font-semibold text-primary px-2 uppercase tracking-wider">About</h2>
+<div class="bg-surface-container-lowest rounded-3xl p-5 shadow-sm space-y-5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline-variant">info</span>
+<p class="font-headline font-medium text-on-surface">Version</p>
+</div>
+<span class="text-sm font-label text-on-surface-variant bg-surface-container px-3 py-1 rounded-full">v1.0.0</span>
+</div>
+<div class="h-px bg-surface-container w-full"></div>
+<a class="flex items-center justify-between group" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline-variant">code</span>
+<p class="font-headline font-medium text-on-surface group-hover:text-primary transition-colors">View on GitHub</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-xl">open_in_new</span>
+</a>
+<div class="h-px bg-surface-container w-full"></div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline-variant">cloud_done</span>
+<p class="font-headline font-medium text-on-surface">Offline ready</p>
+</div>
+<div class="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-surface-container z-50 rounded-t-3xl shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+<!-- Studio (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-1 hover:bg-surface-container-highest rounded-full px-4 transition-all duration-200 active:scale-90" href="#">
+<span class="material-symbols-outlined text-2xl mb-1">movie_filter</span>
+<span class="font-label text-[10px] font-medium tracking-wide">Studio</span>
+</a>
+<!-- Gallery (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-1 hover:bg-surface-container-highest rounded-full px-4 transition-all duration-200 active:scale-90" href="#">
+<span class="material-symbols-outlined text-2xl mb-1">photo_library</span>
+<span class="font-label text-[10px] font-medium tracking-wide">Gallery</span>
+</a>
+<!-- Settings (Active) -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-6 py-2 shadow-sm transition-all duration-200 active:scale-90" href="#">
+<span class="material-symbols-outlined text-2xl mb-0.5" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="font-label text-[11px] font-bold tracking-wide">Settings</span>
+</a>
+<!-- Help (Inactive) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant py-1 hover:bg-surface-container-highest rounded-full px-4 transition-all duration-200 active:scale-90" href="#">
+<span class="material-symbols-outlined text-2xl mb-1">help</span>
+<span class="font-label text-[10px] font-medium tracking-wide">Help</span>
+</a>
+</nav>
+<script>
+        // Simple micro-interaction for toggle
+        document.getElementById('gridToggle').addEventListener('change', function(e) {
+            // Optional: trigger haptic feedback if supported by browser/device
+            if (window.navigator && window.navigator.vibrate) {
+                window.navigator.vibrate(50);
+            }
+        });
+    </script>
+</body></html>

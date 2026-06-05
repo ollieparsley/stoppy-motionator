@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Stoppy Motionator - My Projects</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&amp;family=Public+Sans:wght@400;500;600&amp;family=Rubik:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-surface": "#240305",
+                        "outline-variant": "#e09b9b",
+                        "on-secondary-fixed": "#6a0e19",
+                        "on-primary-fixed": "#000000",
+                        "surface-variant": "#ffd2d1",
+                        "on-background": "#4e2122",
+                        "secondary-container": "#ffc3c2",
+                        "secondary": "#a0373d",
+                        "on-tertiary-fixed": "#310045",
+                        "on-error": "#ffefef",
+                        "primary": "#ad2a07",
+                        "primary-fixed-dim": "#fa613c",
+                        "error": "#b41340",
+                        "on-primary": "#ffefec",
+                        "on-error-container": "#510017",
+                        "on-primary-container": "#490a00",
+                        "surface-container-low": "#ffedec",
+                        "tertiary-fixed-dim": "#d28aee",
+                        "inverse-primary": "#f75e39",
+                        "tertiary-container": "#e097fd",
+                        "tertiary": "#813e9d",
+                        "on-tertiary-container": "#530c70",
+                        "on-tertiary": "#ffedff",
+                        "error-dim": "#a70138",
+                        "on-secondary-container": "#85232a",
+                        "secondary-dim": "#902b32",
+                        "background": "#fff4f3",
+                        "surface-dim": "#ffc7c6",
+                        "inverse-on-surface": "#ce8c8b",
+                        "secondary-fixed": "#ffc3c2",
+                        "on-secondary-fixed-variant": "#912c33",
+                        "on-surface-variant": "#834c4c",
+                        "tertiary-dim": "#733290",
+                        "surface-tint": "#ad2a07",
+                        "on-tertiary-fixed-variant": "#5d1979",
+                        "tertiary-fixed": "#e097fd",
+                        "error-container": "#f74b6d",
+                        "primary-dim": "#9a2000",
+                        "surface-bright": "#fff4f3",
+                        "surface-container-highest": "#ffd2d1",
+                        "primary-fixed": "#ff7857",
+                        "on-secondary": "#ffefee",
+                        "secondary-fixed-dim": "#ffafae",
+                        "surface-container-high": "#ffdad9",
+                        "primary-container": "#ff7857",
+                        "outline": "#a36767",
+                        "on-surface": "#4e2122",
+                        "surface-container-lowest": "#ffffff",
+                        "surface": "#fff4f3",
+                        "on-primary-fixed-variant": "#5a0f00",
+                        "surface-container": "#ffe1e0"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Rubik", "sans-serif"],
+                        "display": ["Rubik", "sans-serif"],
+                        "body": ["Nunito Sans", "sans-serif"],
+                        "label": ["Public Sans", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.filled {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-4 py-3 bg-background dark:bg-inverse-surface flat no shadows transition-all duration-300">
+<div class="flex items-center gap-2 text-primary dark:text-primary-fixed hover:opacity-80 transition-opacity scale-95 duration-100 cursor-pointer">
+<span class="material-symbols-outlined filled text-2xl">movie_edit</span>
+<h1 class="font-display text-xl font-bold">Stoppy Motionator</h1>
+</div>
+<button aria-label="Settings" class="w-10 h-10 flex items-center justify-center rounded-full text-on-surface-variant dark:text-outline-variant hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-grow pt-20 pb-24 px-4 overflow-y-auto">
+<div class="mb-6 flex justify-between items-end">
+<h2 class="font-headline text-2xl font-bold text-on-background">Studio Projects</h2>
+<span class="text-sm font-label text-on-surface-variant">4 Projects</span>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<!-- Project Card 1 -->
+<article class="bg-surface-container-lowest rounded-[16px] shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden flex flex-col group cursor-pointer relative">
+<div class="aspect-[4/3] bg-surface-container-low w-full relative">
+<img alt="Toy robot" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A macro photograph of a retro tin toy robot standing on a miniature cardboard city set. The scene is lit with warm, bright studio lighting, emphasizing the vibrant red and metallic colors of the toy. The background is a soft, out-of-focus cream color, creating a playful, tactile stop-motion animation aesthetic." src="assets/img-08.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
+<span class="material-symbols-outlined filled text-white text-3xl">play_circle</span>
+</div>
+</div>
+<div class="p-3 flex flex-col flex-grow relative">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-headline font-bold text-on-background line-clamp-1 mr-6">Robot Adventure</h3>
+<button aria-label="Project Options" class="absolute top-2 right-1 w-8 h-8 flex items-center justify-center text-on-surface-variant rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+</div>
+<div class="mt-auto flex items-center justify-between pt-2">
+<span class="text-xs font-label text-on-surface-variant">2 days ago</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-container text-on-primary-container">
+                            120 frames
+                        </span>
+</div>
+</div>
+</article>
+<!-- Project Card 2 -->
+<article class="bg-surface-container-lowest rounded-[16px] shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden flex flex-col group cursor-pointer relative">
+<div class="aspect-[4/3] bg-surface-container-low w-full relative">
+<img alt="Clay dinosaur" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A brightly colored green clay model of a Tyrannosaurus Rex positioned on a miniature forest set made of textured paper. The lighting is soft and even, highlighting the thumbprints and sculptural details in the clay. The vibrant, highly saturated color palette creates a fun, child-friendly stop-motion studio vibe." src="assets/img-12.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
+<span class="material-symbols-outlined filled text-white text-3xl">play_circle</span>
+</div>
+</div>
+<div class="p-3 flex flex-col flex-grow relative">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-headline font-bold text-on-background line-clamp-1 mr-6">Clay Dino</h3>
+<button aria-label="Project Options" class="absolute top-2 right-1 w-8 h-8 flex items-center justify-center text-on-surface-variant rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+</div>
+<div class="mt-auto flex items-center justify-between pt-2">
+<span class="text-xs font-label text-on-surface-variant">1 week ago</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-container text-on-primary-container">
+                            42 frames
+                        </span>
+</div>
+</div>
+</article>
+<!-- Project Card 3 -->
+<article class="bg-surface-container-lowest rounded-[16px] shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden flex flex-col group cursor-pointer relative">
+<div class="aspect-[4/3] bg-surface-container-low w-full relative">
+<img alt="Lego bricks" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A close-up shot of colorful interlocking plastic building blocks arranged to look like a small bank vault scene. The lighting is cinematic, casting dramatic, crisp shadows across the plastic surfaces. The background is a dark, warm tone, emphasizing the playful yet precise nature of brickfilm animation." src="assets/img-07.png"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
+<span class="material-symbols-outlined filled text-white text-3xl">play_circle</span>
+</div>
+</div>
+<div class="p-3 flex flex-col flex-grow relative">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-headline font-bold text-on-background line-clamp-1 mr-6">Lego Heist</h3>
+<button aria-label="Project Options" class="absolute top-2 right-1 w-8 h-8 flex items-center justify-center text-on-surface-variant rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+</div>
+<div class="mt-auto flex items-center justify-between pt-2">
+<span class="text-xs font-label text-on-surface-variant">2 weeks ago</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-container text-on-primary-container">
+                            256 frames
+                        </span>
+</div>
+</div>
+</article>
+<!-- Project Card 4 -->
+<article class="bg-surface-container-lowest rounded-[16px] shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden flex flex-col group cursor-pointer relative">
+<div class="aspect-[4/3] bg-tertiary-container w-full relative flex items-center justify-center">
+<span class="material-symbols-outlined text-on-tertiary-container text-4xl opacity-50">stars</span>
+<div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
+<span class="material-symbols-outlined filled text-white text-3xl">play_circle</span>
+</div>
+</div>
+<div class="p-3 flex flex-col flex-grow relative">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-headline font-bold text-on-background line-clamp-1 mr-6">Paper Stars</h3>
+<button aria-label="Project Options" class="absolute top-2 right-1 w-8 h-8 flex items-center justify-center text-on-surface-variant rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+</div>
+<div class="mt-auto flex items-center justify-between pt-2">
+<span class="text-xs font-label text-on-surface-variant">1 month ago</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-container text-on-primary-container">
+                            15 frames
+                        </span>
+</div>
+</div>
+</article>
+<!-- Create New Card Placeholder -->
+<button class="bg-surface-container-low border-2 border-dashed border-outline-variant rounded-[16px] aspect-[4/3] flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors duration-300 group">
+<div class="w-12 h-12 rounded-full bg-surface-container-highest group-hover:bg-primary-container flex items-center justify-center mb-2 transition-colors">
+<span class="material-symbols-outlined group-hover:text-on-primary-container text-2xl transition-colors">add</span>
+</div>
+<span class="font-headline font-medium text-sm">New Project</span>
+</button>
+</div>
+</main>
+<!-- Floating Action Button -->
+<button aria-label="Create New Project" class="fixed bottom-24 right-6 w-14 h-14 bg-primary text-on-primary rounded-[16px] shadow-lg hover:shadow-xl hover:bg-primary-fixed hover:scale-105 active:scale-95 transition-all duration-200 z-40 flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl font-bold">add</span>
+</button>
+<!-- Storage Footer -->
+<div class="fixed bottom-[72px] w-full px-4 py-2 bg-gradient-to-t from-background to-transparent pointer-events-none z-30">
+<div class="max-w-md mx-auto flex items-center justify-center gap-2 text-xs font-label text-on-surface-variant bg-surface/80 backdrop-blur-sm py-1 px-3 rounded-full border border-surface-variant">
+<span class="material-symbols-outlined text-[14px]">cloud</span>
+<span>Storage: 45% used (1.2GB free)</span>
+</div>
+</div>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 flex justify-around items-center px-6 pb-4 pt-3 shadow-md bg-surface-container dark:bg-inverse-surface rounded-t-xl md:hidden">
+<button aria-label="home" class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-full p-3 hover:opacity-80 transition-opacity Active: scale-90 duration-150">
+<span class="material-symbols-outlined filled">home</span>
+</button>
+<button aria-label="video_library" class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant p-3 hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-full">
+<span class="material-symbols-outlined">video_library</span>
+</button>
+<button aria-label="settings" class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant p-3 hover:bg-surface-container-highest dark:hover:bg-surface-variant transition-colors rounded-full">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</nav>
+</body></html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>New Project - Stoppy Motionator</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&amp;family=Public+Sans:wght@400;600;700&amp;family=Rubik:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary": "#ffedff",
+                    "secondary-fixed-dim": "#ffafae",
+                    "surface-tint": "#ad2a07",
+                    "inverse-primary": "#f75e39",
+                    "error": "#b41340",
+                    "primary-container": "#ff7857",
+                    "on-secondary-container": "#85232a",
+                    "on-error-container": "#510017",
+                    "secondary-container": "#ffc3c2",
+                    "on-primary-fixed-variant": "#5a0f00",
+                    "on-surface-variant": "#834c4c",
+                    "on-primary-container": "#490a00",
+                    "surface-container-highest": "#ffd2d1",
+                    "primary-dim": "#9a2000",
+                    "inverse-on-surface": "#ce8c8b",
+                    "on-primary-fixed": "#000000",
+                    "on-primary": "#ffefec",
+                    "primary": "#ad2a07",
+                    "surface-container-high": "#ffdad9",
+                    "tertiary-dim": "#733290",
+                    "outline-variant": "#e09b9b",
+                    "error-container": "#f74b6d",
+                    "on-secondary-fixed-variant": "#912c33",
+                    "on-error": "#ffefef",
+                    "tertiary-container": "#e097fd",
+                    "secondary": "#a0373d",
+                    "on-surface": "#4e2122",
+                    "secondary-fixed": "#ffc3c2",
+                    "on-secondary-fixed": "#6a0e19",
+                    "outline": "#a36767",
+                    "on-tertiary-container": "#530c70",
+                    "inverse-surface": "#240305",
+                    "surface": "#fff4f3",
+                    "secondary-dim": "#902b32",
+                    "surface-variant": "#ffd2d1",
+                    "surface-container-low": "#ffedec",
+                    "tertiary-fixed-dim": "#d28aee",
+                    "error-dim": "#a70138",
+                    "surface-container": "#ffe1e0",
+                    "on-secondary": "#ffefee",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary": "#813e9d",
+                    "surface-bright": "#fff4f3",
+                    "surface-dim": "#ffc7c6",
+                    "on-background": "#4e2122",
+                    "tertiary-fixed": "#e097fd",
+                    "primary-fixed-dim": "#fa613c",
+                    "on-tertiary-fixed-variant": "#5d1979",
+                    "on-tertiary-fixed": "#310045",
+                    "background": "#fff4f3",
+                    "primary-fixed": "#ff7857"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "2xl": "1.5rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Rubik", "sans-serif"],
+                    "display": ["Rubik", "sans-serif"],
+                    "body": ["Nunito Sans", "sans-serif"],
+                    "label": ["Public Sans", "sans-serif"]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.filled {
+          font-variation-settings: 'FILL' 1;
+        }
+        
+        /* Custom Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #ad2a07; /* primary color */
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #ffdad9; /* surface-container-high */
+            border-radius: 2px;
+        }
+        /* Active track representation via JS/CSS var could be added, but keeping it simple for now */
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface font-body text-on-surface antialiased h-screen w-full overflow-hidden relative">
+<!-- Background Layer (Dimmed Screen) -->
+<div class="absolute inset-0 z-0 bg-black/60 flex items-center justify-center">
+<!-- Simulating the background screen image, normally hidden by scrim -->
+<img alt="Dimmed background showing the Stoppy Motionator home screen with a dark scrim over it." class="w-full h-full object-cover opacity-50 blur-[2px]" src="assets/img-04.png"/>
+</div>
+<!-- Bottom Sheet Container -->
+<div class="absolute bottom-0 left-0 w-full bg-surface rounded-t-2xl z-10 shadow-[0_-8px_24px_rgba(0,0,0,0.15)] flex flex-col max-h-[795px]" id="bottomSheet">
+<!-- Drag Handle -->
+<div class="w-full flex justify-center pt-4 pb-2">
+<div class="w-12 h-1.5 bg-outline-variant/50 rounded-full"></div>
+</div>
+<!-- Header -->
+<div class="px-6 pb-4 pt-2 text-center relative flex-shrink-0">
+<h2 class="font-headline font-bold text-xl text-on-surface">New project</h2>
+</div>
+<!-- Scrollable Content Area -->
+<div class="px-6 pb-6 overflow-y-auto flex-grow flex flex-col gap-6">
+<!-- Name Field -->
+<div class="flex flex-col gap-2">
+<label class="font-label font-bold text-sm text-on-surface-variant" for="projectName">Name</label>
+<input class="w-full bg-surface-container-low border border-primary text-on-surface rounded-xl px-4 py-3 font-body text-base focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow" id="projectName" type="text" value="My animation"/>
+</div>
+<!-- Aspect Ratio Picker -->
+<div class="flex flex-col gap-3">
+<label class="font-label font-bold text-sm text-on-surface-variant">Aspect ratio</label>
+<div class="flex gap-3 w-full">
+<!-- Option: 1:1 -->
+<button class="flex-1 flex flex-col items-center justify-center gap-2 py-3 border border-outline-variant rounded-xl bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[28px]">crop_square</span>
+<span class="font-label text-sm font-semibold">1:1</span>
+</button>
+<!-- Option: 9:16 (Selected) -->
+<button class="flex-1 flex flex-col items-center justify-center gap-2 py-3 border-2 border-primary bg-primary rounded-xl text-on-primary shadow-sm hover:opacity-90 transition-opacity active:scale-95">
+<span class="material-symbols-outlined text-[28px]">crop_portrait</span>
+<span class="font-label text-sm font-bold">9:16</span>
+</button>
+<!-- Option: 16:9 -->
+<button class="flex-1 flex flex-col items-center justify-center gap-2 py-3 border border-outline-variant rounded-xl bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[28px]">crop_16_9</span>
+<span class="font-label text-sm font-semibold">16:9</span>
+</button>
+</div>
+</div>
+<!-- Speed Setting -->
+<div class="flex flex-col gap-4">
+<div class="flex justify-between items-end">
+<label class="font-label font-bold text-sm text-on-surface-variant" for="speedSlider">Speed</label>
+<span class="font-body font-bold text-primary text-base" id="fpsDisplay">12 fps</span>
+</div>
+<div class="relative pt-2 pb-4">
+<input class="w-full" id="speedSlider" max="24" min="1" type="range" value="12"/>
+</div>
+<p class="font-body text-sm text-on-surface-variant text-center" id="fpsCaption">
+                    ~1 second per 12 frames
+                </p>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="px-6 pb-8 pt-4 flex flex-col gap-3 flex-shrink-0 bg-surface">
+<button class="w-full bg-primary text-on-primary font-label font-bold text-base py-4 rounded-full shadow-sm hover:opacity-90 active:scale-95 transition-all">
+                Create
+            </button>
+<button class="w-full bg-transparent text-primary font-label font-bold text-base py-3 rounded-full hover:bg-primary/10 active:scale-95 transition-all">
+                Cancel
+            </button>
+</div>
+</div>
+<script>
+        // Simple script to update the FPS display when the slider moves
+        const slider = document.getElementById('speedSlider');
+        const display = document.getElementById('fpsDisplay');
+        const caption = document.getElementById('fpsCaption');
+
+        slider.addEventListener('input', function() {
+            const val = this.value;
+            display.textContent = val + ' fps';
+            caption.textContent = `~1 second per ${val} frames`;
+        });
+    </script>
+</body></html>
