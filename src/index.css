@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Semantic surface tokens, expressed as space-separated RGB channels so they
+ * compose with Tailwind's `<alpha-value>` syntax. Light is the default; the
+ * `.dark` class on <html> swaps the palette.
+ */
+@layer base {
+  :root {
+    --surface: 255 244 243; /* #fff4f3 */
+    --surface-container: 255 255 255;
+    --surface-variant: 255 228 223;
+    --on-surface: 78 33 34; /* #4e2122 */
+    --on-surface-muted: 131 76 76;
+    --outline: 224 155 155;
+  }
+
+  .dark {
+    --surface: 26 16 16;
+    --surface-container: 42 26 26;
+    --surface-variant: 58 36 36;
+    --on-surface: 255 236 233;
+    --on-surface-muted: 206 140 139;
+    --outline: 120 70 70;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-surface font-sans text-on-surface antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  /* Respect reduced-motion preferences for all animation. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@layer components {
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+}

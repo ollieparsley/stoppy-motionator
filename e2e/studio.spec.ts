@@ -1,0 +1,88 @@
+import { test, expect, type Page } from '@playwright/test';
+
+async function completeOnboarding(page: Page) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'No projects yet' }),
+  ).toBeVisible();
+}
+
+async function createProject(page: Page, name: string) {
+  await page.getByRole('button', { name: /create project/i }).click();
+  const dialog = page.getByRole('dialog', { name: 'New project' });
+  await dialog.getByLabel('Name').fill(name);
+  await dialog.getByRole('button', { name: 'Create' }).click();
+}
+
+test.describe('Studio capture & playback', () => {
+  test('creates a project, captures frames and plays them back', async ({
+    page,
+  }) => {
+    await completeOnboarding(page);
+    await createProject(page, 'My First Animation');
+
+    // We are now in the Studio in capture mode.
+    await expect(
+      page.getByRole('heading', { name: 'My First Animation' }),
+    ).toBeVisible();
+    await expect(page.getByTestId('frame-counter')).toContainText('No frames');
+
+    // Capture three frames with the fake camera.
+    const shutter = page.getByRole('button', { name: 'Capture frame' });
+    for (let i = 0; i < 3; i++) {
+      await shutter.click();
+      await expect(page.getByTestId('frame-counter')).toContainText(
+        `Frame ${i + 1} of ${i + 1}`,
+      );
+    }
+
+    // Switch to playback and verify the counter and transport.
+    await page.getByRole('tab', { name: 'Play' }).click();
+    await expect(page.getByTestId('playback-counter')).toContainText(
+      'Frame 3 / 3',
+    );
+    await page.getByRole('button', { name: 'First frame' }).click();
+    await expect(page.getByTestId('playback-counter')).toContainText(
+      'Frame 1 / 3',
+    );
+    await page.getByRole('button', { name: 'Play' }).click();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  });
+
+  test('opens the audio mixer and export sheet', async ({ page }) => {
+    await completeOnboarding(page);
+    await createProject(page, 'Sheets Test');
+    await page.getByRole('button', { name: 'Capture frame' }).click();
+
+    await page.getByRole('button', { name: 'Audio mixer' }).click();
+    await expect(page.getByRole('dialog', { name: 'Audio' })).toBeVisible();
+    await expect(page.getByText('Add your first track')).toBeVisible();
+    await page.getByRole('button', { name: 'Close' }).click();
+
+    await page.getByRole('button', { name: 'Export' }).click();
+    await expect(page.getByRole('dialog', { name: 'Export' })).toBeVisible();
+    await expect(page.getByText(/Estimated size/)).toBeVisible();
+  });
+
+  test('persists projects across reloads', async ({ page }) => {
+    await completeOnboarding(page);
+    await createProject(page, 'Persistent Project');
+    await page.getByRole('button', { name: 'Capture frame' }).click();
+    await page.getByRole('button', { name: 'Back to projects' }).click();
+
+    await expect(page.getByText('Persistent Project')).toBeVisible();
+    await page.reload();
+    await expect(page.getByText('Persistent Project')).toBeVisible();
+  });
+});
+
+test.describe('Settings', () => {
+  test('changes the theme to dark', async ({ page }) => {
+    await completeOnboarding(page);
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await page.getByRole('tab', { name: 'Dark' }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+  });
+});
