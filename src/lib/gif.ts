@@ -101,44 +101,55 @@ export function encodeGif(
   frames: GifFrame[],
 ): Uint8Array {
   const palette = buildPalette();
-  const parts: number[] = [];
-  const push = (...bytes: number[]) => parts.push(...bytes);
-  const writeU16 = (v: number) => push(v & 0xff, (v >> 8) & 0xff);
+  // Accumulate typed-array chunks rather than one giant number[] so large
+  // frames assemble quickly without per-byte spreads.
+  const parts: Uint8Array[] = [];
+  const bytes = (...b: number[]) => parts.push(Uint8Array.from(b));
+  const u16 = (v: number) => bytes(v & 0xff, (v >> 8) & 0xff);
+  const ascii = (s: string) =>
+    parts.push(Uint8Array.from(s, (c) => c.charCodeAt(0)));
 
   // Header + Logical Screen Descriptor.
-  for (const ch of 'GIF89a') push(ch.charCodeAt(0));
-  writeU16(width);
-  writeU16(height);
-  push(0xf7, 0, 0); // global colour table, 256 entries, 8 bpp
-  parts.push(...palette);
+  ascii('GIF89a');
+  u16(width);
+  u16(height);
+  bytes(0xf7, 0, 0); // global colour table, 256 entries, 8 bpp
+  parts.push(palette);
 
   // Netscape looping extension.
-  push(0x21, 0xff, 0x0b);
-  for (const ch of 'NETSCAPE2.0') push(ch.charCodeAt(0));
-  push(0x03, 0x01, 0x00, 0x00, 0x00);
+  bytes(0x21, 0xff, 0x0b);
+  ascii('NETSCAPE2.0');
+  bytes(0x03, 0x01, 0x00, 0x00, 0x00);
 
   const minCodeSize = 8;
   for (const frame of frames) {
     const delayCs = Math.max(1, Math.round(frame.delayMs / 10));
     // Graphic Control Extension.
-    push(0x21, 0xf9, 0x04, 0x00, delayCs & 0xff, (delayCs >> 8) & 0xff, 0, 0);
+    bytes(0x21, 0xf9, 0x04, 0x00, delayCs & 0xff, (delayCs >> 8) & 0xff, 0, 0);
     // Image Descriptor.
-    push(0x2c);
-    writeU16(0);
-    writeU16(0);
-    writeU16(width);
-    writeU16(height);
-    push(0x00);
-    push(minCodeSize);
+    bytes(0x2c);
+    u16(0);
+    u16(0);
+    u16(width);
+    u16(height);
+    bytes(0x00, minCodeSize);
     const compressed = lzwEncode(quantize(frame.data), minCodeSize);
     for (let i = 0; i < compressed.length; i += 255) {
       const chunk = compressed.subarray(i, i + 255);
-      push(chunk.length);
-      parts.push(...chunk);
+      bytes(chunk.length);
+      parts.push(chunk);
     }
-    push(0x00); // block terminator
+    bytes(0x00); // block terminator
   }
 
-  push(0x3b); // trailer
-  return Uint8Array.from(parts);
+  bytes(0x3b); // trailer
+
+  const total = parts.reduce((sum, p) => sum + p.length, 0);
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const part of parts) {
+    out.set(part, pos);
+    pos += part.length;
+  }
+  return out;
 }
