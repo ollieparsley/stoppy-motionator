@@ -33,6 +33,26 @@ function cameraSupported(): boolean {
 }
 
 /**
+ * Resolve once the video element reports real dimensions, or after `timeoutMs`.
+ * Lets a shutter tap that lands before the camera has warmed up still succeed.
+ */
+function waitForVideoReady(
+  video: HTMLVideoElement,
+  timeoutMs = 3000,
+): Promise<boolean> {
+  if (video.videoWidth > 0) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const start = Date.now();
+    const check = () => {
+      if (video.videoWidth > 0) return resolve(true);
+      if (Date.now() - start >= timeoutMs) return resolve(false);
+      setTimeout(check, 50);
+    };
+    check();
+  });
+}
+
+/**
  * Manages the live camera stream, exposure/focus lock, camera switching and
  * grabbing a frame cropped to the project's locked aspect ratio. Degrades to a
  * clear "unsupported" status where getUserMedia or the constraints are
@@ -112,7 +132,11 @@ export function useCamera(): UseCameraResult {
   const capture = useCallback(
     async (aspect: AspectRatio): Promise<CapturedFrame | null> => {
       const video = videoRef.current;
-      if (!video || !video.videoWidth) return null;
+      if (!video) return null;
+      // The shutter may be tapped before the stream has reported dimensions;
+      // wait briefly for the first frame so an early tap still captures.
+      const ready = await waitForVideoReady(video);
+      if (!ready) return null;
       const crop = coverCrop(video.videoWidth, video.videoHeight, aspect);
       const canvas = document.createElement('canvas');
       canvas.width = crop.sWidth;
