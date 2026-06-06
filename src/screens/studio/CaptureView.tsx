@@ -3,6 +3,8 @@ import { AspectFrame } from '../../components/AspectFrame';
 import { FilmStrip } from '../../components/FilmStrip';
 import { Icon } from '../../components/ui/Icon';
 import { IconButton } from '../../components/ui/IconButton';
+import { Slider } from '../../components/ui/Slider';
+import { Toggle } from '../../components/ui/Toggle';
 import { useCamera } from '../../features/camera/useCamera';
 import { useStudioStore } from '../../store/useStudioStore';
 import { onionLayers } from '../../lib/onion';
@@ -23,11 +25,13 @@ export function CaptureView() {
     deleteSelected,
     clearSelection,
     toggleGrid,
+    setOnion,
   } = useStudioStore();
   const camera = useCamera();
   const fileInput = useRef<HTMLInputElement>(null);
   const [selecting, setSelecting] = useState(false);
   const [capturing, setCapturing] = useState(false);
+  const [onionOpen, setOnionOpen] = useState(false);
 
   useEffect(() => {
     void camera.start();
@@ -112,7 +116,10 @@ export function CaptureView() {
               aria-hidden="true"
             >
               {Array.from({ length: 9 }).map((_, i) => (
-                <div key={i} className="border border-white/30" />
+                <div
+                  key={i}
+                  className="border border-white/80 shadow-[0_0_1px_rgba(0,0,0,0.8)]"
+                />
               ))}
             </div>
           )}
@@ -178,15 +185,13 @@ export function CaptureView() {
               onClick={toggleGrid}
               className="bg-black/40 text-white"
             />
-            {camera.canLock && (
-              <IconButton
-                icon={camera.locked ? 'lock' : 'lock_open'}
-                label="Lock exposure and focus"
-                active={camera.locked}
-                onClick={() => void camera.toggleLock()}
-                className="bg-black/40 text-white"
-              />
-            )}
+            <IconButton
+              icon="layers"
+              label="Onion skin settings"
+              active={onion.enabled}
+              onClick={() => setOnionOpen((v) => !v)}
+              className="bg-black/40 text-white"
+            />
             <IconButton
               icon="flip_camera_ios"
               label="Flip camera"
@@ -194,6 +199,76 @@ export function CaptureView() {
               className="bg-black/40 text-white"
             />
           </div>
+
+          {/* Quick onion-skin controls. Only previous frames matter in capture:
+              the live shot sits at the end of the timeline, so future layers
+              never resolve (see the liveSlot comment above). */}
+          {onionOpen && (
+            <>
+              <div
+                className="absolute inset-0"
+                aria-hidden="true"
+                onClick={() => setOnionOpen(false)}
+              />
+              <div
+                role="dialog"
+                aria-label="Onion skin settings"
+                className="absolute right-2 top-[10.5rem] w-56 rounded-2xl bg-black/70 p-3 text-white backdrop-blur-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold">Onion skin</span>
+                  <Toggle
+                    checked={onion.enabled}
+                    onChange={(v) => setOnion({ enabled: v })}
+                    label="Onion skin"
+                  />
+                </div>
+
+                <div className="mt-3">
+                  <div className="mb-1 flex items-center justify-between text-xs text-white/80">
+                    <span>Opacity</span>
+                    <span>{Math.round(onion.opacity * 100)}%</span>
+                  </div>
+                  <Slider
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={onion.opacity}
+                    onChange={(v) => setOnion({ opacity: v })}
+                    label="Onion opacity"
+                  />
+                </div>
+
+                <div className="mt-3">
+                  <div className="mb-1 text-xs text-white/80">
+                    Previous frames
+                  </div>
+                  <div
+                    role="group"
+                    aria-label="Previous frames"
+                    className="flex gap-1"
+                  >
+                    {[1, 2, 3].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-pressed={onion.prevFrames === n}
+                        onClick={() => setOnion({ prevFrames: n })}
+                        className={[
+                          'h-9 flex-1 rounded-full text-sm font-semibold transition-colors',
+                          onion.prevFrames === n
+                            ? 'bg-brand-500 text-white'
+                            : 'bg-white/15 text-white hover:bg-white/25',
+                        ].join(' ')}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </AspectFrame>
       </div>
 
