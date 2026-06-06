@@ -196,22 +196,19 @@ export async function exportVideo(
   const chunks: Blob[] = [];
   recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
 
-  const bitmaps = await Promise.all(
-    ctx.frames.map(async (f) => {
-      const blob = await ctx.getFrameBlob(f.id);
-      return blob ? createImageBitmap(blob) : null;
-    }),
-  );
-
   recorder.start();
   const interval = frameIntervalMs(fps);
-  for (let i = 0; i < bitmaps.length; i++) {
-    const bmp = bitmaps[i];
-    if (bmp) {
+  // Decode and draw frames one at a time, releasing each bitmap immediately so
+  // peak memory stays bounded even for long (~300 frame) projects.
+  for (let i = 0; i < ctx.frames.length; i++) {
+    const blob = await ctx.getFrameBlob(ctx.frames[i].id);
+    if (blob) {
+      const bmp = await createImageBitmap(blob);
       cctx.clearRect(0, 0, width, height);
       cctx.drawImage(bmp, 0, 0, width, height);
+      bmp.close?.();
     }
-    onProgress((i + 1) / bitmaps.length);
+    onProgress((i + 1) / ctx.frames.length);
     await new Promise((r) => setTimeout(r, interval));
   }
   const blob = await new Promise<Blob>((resolve) => {
@@ -219,7 +216,6 @@ export async function exportVideo(
       resolve(new Blob(chunks, { type: mime || 'video/webm' }));
     recorder.stop();
   });
-  bitmaps.forEach((b) => b?.close?.());
   return blob;
 }
 

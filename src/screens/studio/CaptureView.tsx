@@ -38,7 +38,14 @@ export function CaptureView() {
   if (!project) return null;
 
   const onion = project.onion;
-  const layers = onionLayers(frames.length, frames.length + 1, onion);
+  // In capture mode the live camera is a virtual frame sitting just after the
+  // last captured one: a new shot always appends to the end (the film-strip
+  // selection is only for reviewing). So anchor the onion skin at that live
+  // slot — it ghosts the most recent frame(s) you're lining the next shot up
+  // against. "Future" layers never resolve, and past indices stay within the
+  // real 0..frames.length-1 range, so no out-of-bounds access occurs.
+  const liveSlot = frames.length;
+  const layers = onionLayers(liveSlot, liveSlot + 1, onion);
 
   const shoot = async () => {
     setCapturing(true);

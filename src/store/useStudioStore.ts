@@ -165,7 +165,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   },
 
   async deleteFrame(id) {
-    const { frames, frameUrls, currentIndex } = get();
+    const { project, frames, frameUrls, currentIndex } = get();
     await getRepository().deleteFrame(id);
     const next = removeFrames(frames, new Set([id]));
     const url = frameUrls[id];
@@ -175,6 +175,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       frames: next,
       frameUrls: restUrls,
       currentIndex: clampIndex(currentIndex, next.length),
+      ...(project ? { project: persistProject(project) } : {}),
     });
   },
 
@@ -203,12 +204,18 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       frameUrls: blob
         ? { ...frameUrls, [copy.id]: createObjectURL(blob) }
         : frameUrls,
+      project: persistProject(project),
     });
   },
 
   async moveFrame(from, to) {
-    const next = moveFrameInList(get().frames, from, to);
-    set({ frames: next });
+    const { project, frames } = get();
+    const next = moveFrameInList(frames, from, to);
+    if (next === frames) return; // no-op move
+    set({
+      frames: next,
+      ...(project ? { project: persistProject(project) } : {}),
+    });
     // Persist new ordering.
     const repo = getRepository();
     for (const frame of next) void repo.saveFrame(frame);
@@ -282,13 +289,17 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       bytes: blob?.size ?? input.bytes,
     };
     await getRepository().saveTrack(track, blob);
-    set({ tracks: [...tracks, track] });
+    set({ tracks: [...tracks, track], project: persistProject(project) });
     return track;
   },
 
   async removeTrack(id) {
+    const { project } = get();
     await getRepository().deleteTrack(id);
-    set({ tracks: get().tracks.filter((t) => t.id !== id) });
+    set({
+      tracks: get().tracks.filter((t) => t.id !== id),
+      ...(project ? { project: persistProject(project) } : {}),
+    });
   },
 
   renameTrack(id, name) {
@@ -314,13 +325,14 @@ function updateTrack(
   id: string,
   patch: Partial<AudioTrack>,
 ): void {
+  const { project } = get();
   const tracks = get().tracks.map((t) => {
     if (t.id !== id) return t;
     const updated = { ...t, ...patch };
     persistTrack(updated);
     return updated;
   });
-  set({ tracks });
+  set({ tracks, ...(project ? { project: persistProject(project) } : {}) });
 }
 
 function clamp01(v: number): number {

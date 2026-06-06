@@ -49,18 +49,19 @@ export function App() {
 
   useEffect(() => {
     let active = true;
+    // Keep the system theme in sync if the OS scheme changes; the named
+    // handler is removed on unmount so listeners don't leak across remounts.
+    const mq = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
+    const onSchemeChange = () => useSettingsStore.getState().refreshTheme();
+    mq?.addEventListener?.('change', onSchemeChange);
     (async () => {
       await useSettingsStore.getState().load();
       await useProjectsStore.getState().load();
-      // Keep the system theme in sync if the OS scheme changes.
-      const mq = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
-      mq?.addEventListener?.('change', () =>
-        useSettingsStore.getState().refreshTheme(),
-      );
       if (active) setReady(true);
     })();
     return () => {
       active = false;
+      mq?.removeEventListener?.('change', onSchemeChange);
     };
   }, []);
 

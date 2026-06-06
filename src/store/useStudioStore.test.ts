@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStudioStore } from './useStudioStore';
 import { useSettingsStore } from './useSettingsStore';
 import { getRepository, setRepository } from './repository';
@@ -188,5 +188,51 @@ describe('useStudioStore', () => {
     s.toggleGrid();
     s.setOnion({ enabled: true });
     expect(useStudioStore.getState().project).toBeNull();
+  });
+});
+
+describe('useStudioStore updatedAt persistence', () => {
+  beforeEach(async () => {
+    setRepository(createMemoryRepository());
+    useSettingsStore.setState({
+      settings: { ...DEFAULT_SETTINGS },
+      loaded: true,
+    });
+    useStudioStore.getState().close();
+    // Advance the clock on each touch so updatedAt strictly increases.
+    let now = 1000;
+    vi.spyOn(Date, 'now').mockImplementation(() => (now += 1000));
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  async function editedAt(action: () => Promise<void> | void) {
+    const before = useStudioStore.getState().project!.updatedAt;
+    await action();
+    const project = useStudioStore.getState().project!;
+    expect(project.updatedAt).toBeGreaterThan(before);
+    // The bump is also persisted, not just held in memory.
+    const stored = await getRepository().getProject(project.id);
+    expect(stored?.updatedAt).toBe(project.updatedAt);
+  }
+
+  it('bumps updatedAt on delete, move and audio edits', async () => {
+    await openFreshProject();
+    await addFrames(3);
+    const id = useStudioStore.getState().frames[0].id;
+
+    await editedAt(() => useStudioStore.getState().deleteFrame(id));
+    await editedAt(() => useStudioStore.getState().moveFrame(0, 1));
+
+    const track = await useStudioStore.getState().addTrack({
+      name: 'Track',
+      startTime: 0,
+      duration: 1,
+      gain: 1,
+      muted: false,
+      solo: false,
+      source: 'mic',
+    });
+    await editedAt(() => useStudioStore.getState().toggleMute(track!.id));
+    await editedAt(() => useStudioStore.getState().removeTrack(track!.id));
   });
 });
