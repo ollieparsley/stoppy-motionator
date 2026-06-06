@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { coverCrop } from '../../lib/crop';
+import { requestUserMedia } from '../media/serializeGetUserMedia';
 import type { AspectRatio } from '../../types';
 
 export type CameraStatus =
@@ -79,7 +80,7 @@ export function useCamera(): UseCameraResult {
     setStatus('requesting');
     try {
       stop();
-      const stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await requestUserMedia({
         video: { facingMode: facing },
         audio: false,
       });

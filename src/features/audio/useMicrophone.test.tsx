@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { primeMicrophone, useMicrophone } from './useMicrophone';
+import { resetMediaQueue } from '../media/serializeGetUserMedia';
 
 function fakeStream() {
   const track = { stop: vi.fn() };
@@ -42,6 +43,7 @@ function stubMedia(getUserMedia: ReturnType<typeof vi.fn>) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  resetMediaQueue();
   lastRecorder = null;
 });
 

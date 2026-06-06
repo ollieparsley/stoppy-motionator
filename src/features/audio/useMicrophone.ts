@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { requestUserMedia } from '../media/serializeGetUserMedia';
 
 export type MicStatus =
   | 'idle'
@@ -31,7 +32,7 @@ function micSupported(): boolean {
 export async function primeMicrophone(): Promise<void> {
   if (!micSupported()) return;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const stream = await requestUserMedia({ audio: true });
     // We only wanted the permission grant; release the device immediately so
     // the OS recording indicator doesn't stay lit through the whole session.
     stream.getTracks().forEach((track) => track.stop());
@@ -97,7 +98,7 @@ export function useMicrophone(): UseMicrophoneResult {
     }
     setStatus('requesting');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await requestUserMedia({ audio: true });
       streamRef.current = stream;
       const mimeType = pickMimeType();
       const recorder = new MediaRecorder(

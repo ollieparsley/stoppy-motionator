@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useCamera } from './useCamera';
+import { resetMediaQueue } from '../media/serializeGetUserMedia';
 
 function fakeTrack(capabilities: Record<string, unknown> = {}) {
   return {
@@ -37,7 +38,10 @@ function attachVideo(
   return video;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  resetMediaQueue();
+});
 
 describe('useCamera', () => {
   it('reports unsupported when getUserMedia is missing', async () => {
