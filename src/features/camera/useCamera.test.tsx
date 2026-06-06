@@ -22,6 +22,11 @@ function stubMediaDevices(getUserMedia: ReturnType<typeof vi.fn>) {
   vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
 }
 
+/** A getUserMedia rejection carrying a DOMException-style `name`. */
+function domError(name: string): Error {
+  return Object.assign(new Error(name), { name });
+}
+
 /** Attach a fake video element to the hook's ref so capture() can run. */
 function attachVideo(
   ref: React.RefObject<HTMLVideoElement>,
@@ -70,12 +75,42 @@ describe('useCamera', () => {
   });
 
   it('reports denied when permission is refused', async () => {
-    stubMediaDevices(vi.fn().mockRejectedValue(new Error('denied')));
+    stubMediaDevices(vi.fn().mockRejectedValue(domError('NotAllowedError')));
     const { result } = renderHook(() => useCamera());
     await act(async () => {
       await result.current.start();
     });
     await waitFor(() => expect(result.current.status).toBe('denied'));
+    expect(result.current.error).toBe('NotAllowedError');
+  });
+
+  it('reports unavailable for a device error rather than blaming permission', async () => {
+    stubMediaDevices(vi.fn().mockRejectedValue(domError('NotReadableError')));
+    const { result } = renderHook(() => useCamera());
+    await act(async () => {
+      await result.current.start();
+    });
+    await waitFor(() => expect(result.current.status).toBe('unavailable'));
+    expect(result.current.error).toBe('NotReadableError');
+  });
+
+  it('falls back to any camera when the facing constraint is unsatisfiable', async () => {
+    const getUserMedia = vi
+      .fn()
+      .mockRejectedValueOnce(domError('OverconstrainedError'))
+      .mockResolvedValueOnce(fakeStream());
+    stubMediaDevices(getUserMedia);
+    const { result } = renderHook(() => useCamera());
+    attachVideo(result.current.videoRef);
+    await act(async () => {
+      await result.current.start();
+    });
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(getUserMedia).toHaveBeenLastCalledWith({
+      video: true,
+      audio: false,
+    });
   });
 
   it('toggles exposure/focus lock when supported', async () => {

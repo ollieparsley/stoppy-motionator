@@ -7,7 +7,11 @@ export type CameraStatus =
   | 'idle'
   | 'requesting'
   | 'ready'
+  // Permission was actively refused (NotAllowedError / SecurityError).
   | 'denied'
+  // A camera exists in the API but couldn't be started: no device, in use by
+  // another app, constraints unsatisfiable, or the request was interrupted.
+  | 'unavailable'
   | 'unsupported';
 
 export interface CapturedFrame {
@@ -19,6 +23,8 @@ export interface CapturedFrame {
 interface UseCameraResult {
   videoRef: React.RefObject<HTMLVideoElement>;
   status: CameraStatus;
+  /** Name of the last getUserMedia failure (e.g. "NotReadableError"), if any. */
+  error: string | null;
   facing: 'environment' | 'user';
   canLock: boolean;
   locked: boolean;
@@ -31,6 +37,11 @@ interface UseCameraResult {
 
 function cameraSupported(): boolean {
   return Boolean(globalThis.navigator?.mediaDevices?.getUserMedia);
+}
+
+/** A refused-permission error can't be re-prompted; anything else might retry. */
+function isPermissionError(name: string | undefined): boolean {
+  return name === 'NotAllowedError' || name === 'SecurityError';
 }
 
 /**
@@ -63,6 +74,7 @@ export function useCamera(): UseCameraResult {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [status, setStatus] = useState<CameraStatus>('idle');
+  const [error, setError] = useState<string | null>(null);
   const [facing, setFacing] = useState<'environment' | 'user'>('environment');
   const [canLock, setCanLock] = useState(false);
   const [locked, setLocked] = useState(false);
@@ -78,12 +90,24 @@ export function useCamera(): UseCameraResult {
       return;
     }
     setStatus('requesting');
+    setError(null);
     try {
       stop();
-      const stream = await requestUserMedia({
-        video: { facingMode: facing },
-        audio: false,
-      });
+      let stream: MediaStream;
+      try {
+        stream = await requestUserMedia({
+          video: { facingMode: facing },
+          audio: false,
+        });
+      } catch (err) {
+        // The preferred-camera constraint can be unsatisfiable on some devices
+        // (e.g. no rear camera). Retry once with any camera before giving up.
+        if ((err as DOMException)?.name === 'OverconstrainedError') {
+          stream = await requestUserMedia({ video: true, audio: false });
+        } else {
+          throw err;
+        }
+      }
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -101,8 +125,13 @@ export function useCamera(): UseCameraResult {
       );
       setLocked(false);
       setStatus('ready');
-    } catch {
-      setStatus('denied');
+    } catch (err) {
+      // Distinguish a refused permission (which can't be re-prompted) from a
+      // device problem (no camera, in use, interrupted) so the UI can guide
+      // the user correctly instead of always blaming a "blocked" permission.
+      const name = (err as DOMException)?.name ?? 'Error';
+      setError(name);
+      setStatus(isPermissionError(name) ? 'denied' : 'unavailable');
     }
   }, [facing, stop]);
 
@@ -175,6 +204,7 @@ export function useCamera(): UseCameraResult {
   return {
     videoRef,
     status,
+    error,
     facing,
     canLock,
     locked,
