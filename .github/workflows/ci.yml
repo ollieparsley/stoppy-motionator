@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -69,9 +70,10 @@ jobs:
           path: dist
           retention-days: 7
       # Also stage the build as a Pages artifact so the deploy stage can
-      # publish the exact bytes that were tested, without rebuilding.
+      # publish the exact bytes that were tested, without rebuilding. Only
+      # needed for release tags, which are what actually deploy.
       - name: Upload Pages artifact
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -99,11 +101,11 @@ jobs:
           retention-days: 7
 
   # Follow-up stage: publish to GitHub Pages only after lint/tests, the build,
-  # and e2e all pass — and only for pushes to main (not pull requests).
+  # and e2e all pass — and only for release tags (push a `v*` tag to deploy).
   deploy:
     name: Deploy to GitHub Pages
     needs: [quality, build, e2e]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment:
       name: github-pages

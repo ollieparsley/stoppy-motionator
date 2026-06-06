@@ -96,10 +96,19 @@ src/
 
 ## Deployment
 
-Pushing to `main` builds and deploys to **GitHub Pages** via
-`.github/workflows/deploy.yml`. The Vite `base` defaults to the repository
-sub-path (`/stoppy-motionator/`) and can be overridden with the `VITE_BASE`
-environment variable for a custom domain.
+The CI workflow (`.github/workflows/ci.yml`) runs lint, unit tests, the build
+and Playwright e2e on every push and PR. Its final **`deploy` stage publishes to
+GitHub Pages only for release tags** — push a `v*` tag (e.g. `v1.0.0`) and, once
+the quality/build/e2e jobs pass, the tested build is deployed:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The Vite `base` defaults to the repository sub-path (`/stoppy-motionator/`) and
+can be overridden with the `VITE_BASE` environment variable for a custom domain.
+Pages must be set to the **GitHub Actions** source once in the repo settings.
 
 ## Privacy
 
