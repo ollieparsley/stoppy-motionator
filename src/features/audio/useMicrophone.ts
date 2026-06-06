@@ -76,6 +76,14 @@ export function useMicrophone(): UseMicrophoneResult {
   const startedAtRef = useRef(0);
 
   const release = useCallback(() => {
+    const recorder = recorderRef.current;
+    if (recorder) {
+      // Detach handlers before discarding the recorder: a dataavailable/stop
+      // event can fire asynchronously after release and would otherwise push
+      // stale chunks into the next recording's buffer.
+      recorder.ondataavailable = null;
+      recorder.onstop = null;
+    }
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     recorderRef.current = null;
@@ -135,6 +143,9 @@ export function useMicrophone(): UseMicrophoneResult {
   const cancel = useCallback(() => {
     const recorder = recorderRef.current;
     if (recorder && recorder.state !== 'inactive') {
+      // Drop both handlers before stopping so a queued dataavailable can't
+      // append to a buffer that may belong to a later recording.
+      recorder.ondataavailable = null;
       recorder.onstop = null;
       recorder.stop();
     }

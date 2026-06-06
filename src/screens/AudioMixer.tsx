@@ -125,13 +125,19 @@ export function AudioMixer({ open, onClose }: AudioMixerProps) {
         <button
           onClick={() => void toggleRecord()}
           aria-pressed={mic.recording}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-3 font-semibold ${
+          disabled={mic.status === 'requesting'}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-3 font-semibold disabled:opacity-60 ${
             mic.recording
               ? 'bg-red-500 text-white'
               : 'bg-surface-variant hover:brightness-95'
           }`}
         >
-          {mic.recording ? (
+          {mic.status === 'requesting' ? (
+            <>
+              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-current" />
+              Starting…
+            </>
+          ) : mic.recording ? (
             <>
               <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-white" />
               Stop recording

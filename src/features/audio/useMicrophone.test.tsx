@@ -10,6 +10,8 @@ function fakeStream() {
   };
 }
 
+let lastRecorder: FakeMediaRecorder | null = null;
+
 class FakeMediaRecorder {
   static isTypeSupported = vi.fn(() => true);
   state = 'inactive';
@@ -18,6 +20,8 @@ class FakeMediaRecorder {
   onstop: (() => void) | null = null;
   constructor(_stream: unknown, options?: { mimeType?: string }) {
     this.mimeType = options?.mimeType ?? 'audio/webm';
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    lastRecorder = this;
   }
   start() {
     this.state = 'recording';
@@ -36,7 +40,10 @@ function stubMedia(getUserMedia: ReturnType<typeof vi.fn>) {
   vi.stubGlobal('MediaRecorder', FakeMediaRecorder);
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  lastRecorder = null;
+});
 
 describe('useMicrophone', () => {
   it('reports unsupported when getUserMedia is missing', async () => {
@@ -65,6 +72,20 @@ describe('useMicrophone', () => {
     expect(recording).not.toBeNull();
     expect(recording!.blob.size).toBeGreaterThan(0);
     expect(result.current.status).toBe('idle');
+  });
+
+  it('detaches recorder handlers after stop so late events cannot leak', async () => {
+    const { stream } = fakeStream();
+    stubMedia(vi.fn().mockResolvedValue(stream));
+    const { result } = renderHook(() => useMicrophone());
+    await act(async () => {
+      await result.current.start();
+    });
+    await act(async () => {
+      await result.current.stop();
+    });
+    expect(lastRecorder?.ondataavailable).toBeNull();
+    expect(lastRecorder?.onstop).toBeNull();
   });
 
   it('reports denied when permission is refused', async () => {
