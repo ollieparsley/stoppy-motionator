@@ -132,6 +132,21 @@ export function CaptureView() {
                 Camera access was blocked. Enable it in your browser, or import
                 photos.
               </p>
+              <button
+                onClick={() => void camera.start()}
+                className="mt-3 rounded-full bg-brand-500 px-5 py-2 text-sm font-semibold text-white"
+              >
+                Enable camera
+              </button>
+            </div>
+          )}
+          {camera.status === 'requesting' && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 p-6 text-center text-white">
+              <Icon
+                name="photo_camera"
+                className="mb-2 animate-pulse text-4xl"
+              />
+              <p className="text-sm">Waiting for camera permission…</p>
             </div>
           )}
 

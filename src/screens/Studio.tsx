@@ -4,6 +4,7 @@ import { IconButton } from '../components/ui/IconButton';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { useStudioStore } from '../store/useStudioStore';
 import { useProjectsStore } from '../store/useProjectsStore';
+import { primeMicrophone } from '../features/audio/useMicrophone';
 import { CaptureView } from './studio/CaptureView';
 import { PlaybackView } from './studio/PlaybackView';
 import { AudioMixer } from './AudioMixer';
@@ -26,6 +27,10 @@ export function Studio() {
       void open(projectId).then(() => {
         if (active && !useStudioStore.getState().project) setNotFound(true);
       });
+      // Surface the mic permission prompt up front, alongside the camera (which
+      // the capture view requests on mount). Best-effort and decoupled, so a
+      // declined mic never affects the camera or capture flow (PRD §4.7).
+      void primeMicrophone();
     }
     return () => {
       active = false;

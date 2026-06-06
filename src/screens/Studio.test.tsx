@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -103,16 +103,55 @@ describe('AudioMixer', () => {
     await useStudioStore.getState().open(project.id);
   }
 
-  it('shows an empty state then adds and edits a track', async () => {
+  // Fake getUserMedia + MediaRecorder so the record flow runs under jsdom,
+  // which has neither. stop() delivers one chunk then fires onstop, matching a
+  // real recorder started without a timeslice.
+  function stubMicrophone() {
+    const getUserMedia = vi
+      .fn()
+      .mockResolvedValue({ getTracks: () => [{ stop: vi.fn() }] });
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    class FakeMediaRecorder {
+      static isTypeSupported = () => true;
+      state = 'inactive';
+      mimeType = 'audio/webm';
+      ondataavailable: ((e: { data: Blob }) => void) | null = null;
+      onstop: (() => void) | null = null;
+      start() {
+        this.state = 'recording';
+      }
+      stop() {
+        this.state = 'inactive';
+        this.ondataavailable?.({
+          data: new Blob([new Uint8Array(16)], { type: 'audio/webm' }),
+        });
+        this.onstop?.();
+      }
+    }
+    vi.stubGlobal('MediaRecorder', FakeMediaRecorder);
+  }
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shows an empty state then records and edits a mic track', async () => {
+    stubMicrophone();
     await openWithProject();
     render(<AudioMixer open onClose={() => {}} />);
     expect(screen.getByText('Add your first track')).toBeInTheDocument();
+
+    // Start recording, then stop to save the captured clip as a track.
     await userEvent.click(
       screen.getByRole('button', { name: /record with mic/i }),
     );
+    const stopButton = await screen.findByRole('button', {
+      name: /stop recording/i,
+    });
+    await userEvent.click(stopButton);
     await waitFor(() =>
       expect(useStudioStore.getState().tracks).toHaveLength(1),
     );
+    expect(useStudioStore.getState().tracks[0].source).toBe('mic');
+
     // Mute and solo the new track.
     await userEvent.click(screen.getByRole('button', { name: 'Mute' }));
     expect(useStudioStore.getState().tracks[0].muted).toBe(true);
