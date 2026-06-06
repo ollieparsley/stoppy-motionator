@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CaptureView } from './CaptureView';
 import { PlaybackView } from './PlaybackView';
@@ -50,6 +50,29 @@ describe('CaptureView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Toggle grid' }));
     expect(useStudioStore.getState().project?.gridEnabled).toBe(true);
     expect(screen.getByTestId('grid-overlay')).toBeInTheDocument();
+  });
+
+  it('enables onion skin and adjusts its quick controls', async () => {
+    await openProjectWithFrames(1);
+    render(<CaptureView />);
+
+    // The controls live in a popover opened from the overlay button.
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Onion skin settings' }),
+    );
+
+    await userEvent.click(screen.getByRole('switch', { name: 'Onion skin' }));
+    expect(useStudioStore.getState().project?.onion.enabled).toBe(true);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: '3', pressed: false }),
+    );
+    expect(useStudioStore.getState().project?.onion.prevFrames).toBe(3);
+
+    fireEvent.change(screen.getByLabelText('Onion opacity'), {
+      target: { value: '0.6' },
+    });
+    expect(useStudioStore.getState().project?.onion.opacity).toBeCloseTo(0.6);
   });
 
   it('imports a photo as a frame', async () => {
