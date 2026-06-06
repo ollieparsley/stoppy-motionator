@@ -4,6 +4,7 @@ import { Icon } from '../components/ui/Icon';
 import { Slider } from '../components/ui/Slider';
 import { useStudioStore } from '../store/useStudioStore';
 import { effectiveGain } from '../lib/audio-mix';
+import { useMicrophone } from '../features/audio/useMicrophone';
 import type { AudioTrack } from '../types';
 
 interface AudioMixerProps {
@@ -25,6 +26,7 @@ export function AudioMixer({ open, onClose }: AudioMixerProps) {
     setMasterVolume,
   } = useStudioStore();
   const fileInput = useRef<HTMLInputElement>(null);
+  const mic = useMicrophone();
 
   const importAudio = (file: File) => {
     void addTrack(
@@ -39,6 +41,30 @@ export function AudioMixer({ open, onClose }: AudioMixerProps) {
       },
       file,
     );
+  };
+
+  // Toggle mic recording: first tap opens the mic and records (prompting for
+  // permission if it wasn't primed when the Studio opened); the next tap stops
+  // and saves the captured clip as a track (PRD §4.7).
+  const toggleRecord = async () => {
+    if (mic.recording) {
+      const result = await mic.stop();
+      if (!result) return;
+      void addTrack(
+        {
+          name: 'Mic recording',
+          startTime: 0,
+          duration: result.duration,
+          gain: 0.8,
+          muted: false,
+          solo: false,
+          source: 'mic',
+        },
+        result.blob,
+      );
+    } else {
+      await mic.start();
+    }
   };
 
   return (
@@ -97,20 +123,24 @@ export function AudioMixer({ open, onClose }: AudioMixerProps) {
 
       <div className="mt-4 flex gap-2">
         <button
-          onClick={() =>
-            void addTrack({
-              name: 'Mic recording',
-              startTime: 0,
-              duration: 0,
-              gain: 0.8,
-              muted: false,
-              solo: false,
-              source: 'mic',
-            })
-          }
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-surface-variant py-3 font-semibold hover:brightness-95"
+          onClick={() => void toggleRecord()}
+          aria-pressed={mic.recording}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-xl py-3 font-semibold ${
+            mic.recording
+              ? 'bg-red-500 text-white'
+              : 'bg-surface-variant hover:brightness-95'
+          }`}
         >
-          <Icon name="mic" /> Record with mic
+          {mic.recording ? (
+            <>
+              <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-white" />
+              Stop recording
+            </>
+          ) : (
+            <>
+              <Icon name="mic" /> Record with mic
+            </>
+          )}
         </button>
         <button
           onClick={() => fileInput.current?.click()}
@@ -119,6 +149,18 @@ export function AudioMixer({ open, onClose }: AudioMixerProps) {
           <Icon name="upload_file" /> Import audio
         </button>
       </div>
+      {mic.status === 'denied' && (
+        <p className="mt-2 text-center text-xs text-red-500">
+          Microphone access was blocked. Enable it in your browser to record, or
+          import an audio file.
+        </p>
+      )}
+      {mic.status === 'unsupported' && (
+        <p className="mt-2 text-center text-xs text-on-surface-muted">
+          Recording isn’t supported on this browser. You can still import an
+          audio file.
+        </p>
+      )}
     </Sheet>
   );
 }
