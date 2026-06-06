@@ -48,8 +48,8 @@ export function PlaybackView({ onCapture }: { onCapture: () => void }) {
   const total = durationSeconds(frames.length, playbackFps);
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="relative flex-1">
+    <div className="flex flex-1 flex-col min-h-0">
+      <div className="relative flex-1 min-h-0">
         <AspectFrame aspect={project.aspectRatio}>
           {current && frameUrls[current.id] ? (
             <img

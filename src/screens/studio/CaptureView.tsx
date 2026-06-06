@@ -75,8 +75,8 @@ export function CaptureView() {
   };
 
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="relative flex-1">
+    <div className="flex flex-1 flex-col min-h-0">
+      <div className="relative flex-1 min-h-0">
         <AspectFrame aspect={project.aspectRatio}>
           <video
             ref={camera.videoRef}
