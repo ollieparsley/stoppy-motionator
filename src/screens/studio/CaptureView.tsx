@@ -129,14 +129,34 @@ export function CaptureView() {
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 p-6 text-center text-white">
               <Icon name="no_photography" className="mb-2 text-4xl" />
               <p className="text-sm">
-                Camera access was blocked. Enable it in your browser, or import
-                photos.
+                Camera access was blocked. Allow the camera for this site (tap
+                the lock/⋮ icon in the address bar → Permissions) and reload, or
+                import photos instead.
               </p>
               <button
                 onClick={() => void camera.start()}
                 className="mt-3 rounded-full bg-brand-500 px-5 py-2 text-sm font-semibold text-white"
               >
-                Enable camera
+                Try again
+              </button>
+            </div>
+          )}
+          {camera.status === 'unavailable' && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 p-6 text-center text-white">
+              <Icon name="videocam_off" className="mb-2 text-4xl" />
+              <p className="text-sm">
+                Couldn’t start the camera. It may be in use by another app or
+                tab, or no camera was found. Close anything else using it and
+                try again, or import photos.
+              </p>
+              {camera.error && (
+                <p className="mt-1 text-xs text-white/60">({camera.error})</p>
+              )}
+              <button
+                onClick={() => void camera.start()}
+                className="mt-3 rounded-full bg-brand-500 px-5 py-2 text-sm font-semibold text-white"
+              >
+                Try again
               </button>
             </div>
           )}
