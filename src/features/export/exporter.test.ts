@@ -79,8 +79,7 @@ describe('shareBlob', () => {
 
   it('returns false when the user cancels (AbortError)', async () => {
     vi.stubGlobal('navigator', {
-      share: () =>
-        Promise.reject(new DOMException('cancelled', 'AbortError')),
+      share: () => Promise.reject(new DOMException('cancelled', 'AbortError')),
     });
     await expect(shareBlob(blob(), 'a.stoppy')).resolves.toBe(false);
   });
