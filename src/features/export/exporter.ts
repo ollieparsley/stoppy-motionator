@@ -37,6 +37,37 @@ export function downloadBlob(blob: Blob, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/** True when this environment can share a file via the Web Share API. */
+export function canShareFile(blob: Blob, filename: string): boolean {
+  if (typeof navigator === 'undefined' || !navigator.canShare) return false;
+  const file = new File([blob], filename, {
+    type: blob.type || 'application/octet-stream',
+  });
+  try {
+    return navigator.canShare({ files: [file] });
+  } catch {
+    return false;
+  }
+}
+
+/** Share a blob via the OS share sheet. Returns false if the user cancelled. */
+export async function shareBlob(
+  blob: Blob,
+  filename: string,
+): Promise<boolean> {
+  const file = new File([blob], filename, {
+    type: blob.type || 'application/octet-stream',
+  });
+  try {
+    await navigator.share({ files: [file], title: filename });
+    return true;
+  } catch (e) {
+    // AbortError = user dismissed the sheet; treat as a non-error no-op.
+    if (e instanceof DOMException && e.name === 'AbortError') return false;
+    throw e;
+  }
+}
+
 /** Slugify a project name into a safe file stem. */
 export function fileStem(name: string): string {
   return (

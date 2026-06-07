@@ -42,3 +42,12 @@ export function clampIndex(index: number, count: number): number {
   if (count <= 0) return 0;
   return Math.min(count - 1, Math.max(0, index));
 }
+
+/**
+ * The display/export ordering of a timeline. With `reverse`, returns a
+ * back-to-front copy (the stored array is never mutated); otherwise the array
+ * is returned as-is. Single source of truth so playback and every export agree.
+ */
+export function orderFrames(frames: Frame[], reverse?: boolean): Frame[] {
+  return reverse ? [...frames].reverse() : frames;
+}

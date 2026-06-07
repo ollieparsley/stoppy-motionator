@@ -28,6 +28,8 @@ export interface Project {
   fps: number;
   gridEnabled: boolean;
   onion: OnionConfig;
+  /** Play and export the timeline back-to-front. Absent counts as false. */
+  reverse?: boolean;
   /** Frame id used for the library thumbnail (defaults to last frame). */
   thumbnailFrameId?: string;
 }

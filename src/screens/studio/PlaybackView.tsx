@@ -4,6 +4,7 @@ import { IconButton } from '../../components/ui/IconButton';
 import { Slider } from '../../components/ui/Slider';
 import { useStudioStore } from '../../store/useStudioStore';
 import { usePlayback } from '../../features/usePlayback';
+import { orderFrames } from '../../lib/frames';
 import { durationSeconds, formatDuration } from '../../lib/timing';
 
 /** Studio playback mode: animated preview, transport and speed control. */
@@ -19,6 +20,7 @@ export function PlaybackView({ onCapture }: { onCapture: () => void }) {
     playbackFps,
     togglePlay,
     setLoop,
+    toggleReverse,
     setPlaybackFps,
     setCurrentIndex,
     goFirst,
@@ -44,7 +46,11 @@ export function PlaybackView({ onCapture }: { onCapture: () => void }) {
     );
   }
 
-  const current = frames[currentIndex];
+  // Reverse is a view transform: walk the same index space over a back-to-front
+  // copy, so auto-play, the scrubber, step arrows and the counter all reverse
+  // together without touching the transport logic (which is index-based).
+  const ordered = orderFrames(frames, project.reverse);
+  const current = ordered[currentIndex];
   const total = durationSeconds(frames.length, playbackFps);
 
   return (
@@ -141,6 +147,12 @@ export function PlaybackView({ onCapture }: { onCapture: () => void }) {
             label="Loop"
             active={loop}
             onClick={() => setLoop(!loop)}
+          />
+          <IconButton
+            icon="fast_rewind"
+            label="Reverse"
+            active={!!project.reverse}
+            onClick={toggleReverse}
           />
         </div>
       </div>
