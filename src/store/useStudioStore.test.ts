@@ -145,6 +145,15 @@ describe('useStudioStore', () => {
     expect(useStudioStore.getState().project?.onion.prevFrames).toBe(2);
   });
 
+  it('toggles reverse on and back off', async () => {
+    const project = await openFreshProject();
+    expect(project.reverse).toBe(false);
+    useStudioStore.getState().toggleReverse();
+    expect(useStudioStore.getState().project?.reverse).toBe(true);
+    useStudioStore.getState().toggleReverse();
+    expect(useStudioStore.getState().project?.reverse).toBe(false);
+  });
+
   it('manages audio tracks: add, rename, gain, mute, solo, master, remove', async () => {
     await openFreshProject();
     const s = useStudioStore.getState();

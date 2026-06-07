@@ -7,6 +7,7 @@ import { ProgressBar } from '../components/ui/ProgressBar';
 import { Toggle } from '../components/ui/Toggle';
 import { useStudioStore } from '../store/useStudioStore';
 import { getRepository } from '../store/repository';
+import { orderFrames } from '../lib/frames';
 import { formatBytes } from '../lib/format';
 import {
   DEFAULT_EXPORT_OPTIONS,
@@ -18,8 +19,10 @@ import {
   type Resolution,
 } from '../lib/export-estimate';
 import {
+  canShareFile,
   downloadBlob,
   runExport,
+  shareBlob,
   type ExportContext,
 } from '../features/export/exporter';
 
@@ -58,6 +61,11 @@ export function ExportSheet({ open, onClose }: ExportSheetProps) {
     );
   }, [options, frames.length, project]);
 
+  const shareable = useMemo(
+    () => (result ? canShareFile(result.blob, result.filename) : false),
+    [result],
+  );
+
   if (!project) return null;
   const set = (patch: Partial<ExportOptions>) =>
     setOptions((o) => ({ ...o, ...patch }));
@@ -68,7 +76,9 @@ export function ExportSheet({ open, onClose }: ExportSheetProps) {
     setError(null);
     const ctx: ExportContext = {
       project,
-      frames,
+      // Reverse once at the choke-point: every exporter iterates ctx.frames in
+      // array order, so GIF/video/ZIP all come out reversed consistently.
+      frames: orderFrames(frames, project.reverse),
       tracks,
       getFrameBlob: (id) => getRepository().getFrameBlob(id),
       getTrackBlob: (id) => getRepository().getTrackBlob(id),
@@ -87,6 +97,17 @@ export function ExportSheet({ open, onClose }: ExportSheetProps) {
     setPhase('idle');
     setResult(null);
     setError(null);
+  };
+
+  const onShare = async () => {
+    if (!result) return;
+    try {
+      // Cancel returns false: stay on the done screen, no error.
+      await shareBlob(result.blob, result.filename);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Share failed.');
+      setPhase('error');
+    }
   };
 
   const close = () => {
@@ -260,7 +281,13 @@ export function ExportSheet({ open, onClose }: ExportSheetProps) {
             </p>
           </div>
           <div className="flex w-full flex-col gap-2">
+            {shareable && (
+              <Button fullWidth onClick={onShare}>
+                <Icon name="ios_share" /> Share
+              </Button>
+            )}
             <Button
+              variant={shareable ? 'ghost' : 'primary'}
               fullWidth
               onClick={() => downloadBlob(result.blob, result.filename)}
             >

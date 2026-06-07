@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { coverCrop } from '../../lib/crop';
+import { coverCrop, pointOfInterest } from '../../lib/crop';
 import { requestUserMedia } from '../media/serializeGetUserMedia';
 import type { AspectRatio } from '../../types';
 
@@ -28,10 +28,14 @@ interface UseCameraResult {
   facing: 'environment' | 'user';
   canLock: boolean;
   locked: boolean;
+  /** Whether the active track supports tap-to-focus (`pointsOfInterest`). */
+  canFocusPoint: boolean;
   start: () => Promise<void>;
   stop: () => void;
   flip: () => void;
   toggleLock: () => Promise<void>;
+  /** Focus at a tap position normalized 0..1 within the displayed preview. */
+  focusAt: (nx: number, ny: number, aspect: AspectRatio) => Promise<void>;
   capture: (aspect: AspectRatio) => Promise<CapturedFrame | null>;
 }
 
@@ -78,6 +82,7 @@ export function useCamera(): UseCameraResult {
   const [facing, setFacing] = useState<'environment' | 'user'>('environment');
   const [canLock, setCanLock] = useState(false);
   const [locked, setLocked] = useState(false);
+  const [canFocusPoint, setCanFocusPoint] = useState(false);
 
   const stop = useCallback(() => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -115,12 +120,28 @@ export function useCamera(): UseCameraResult {
       }
       const track = stream.getVideoTracks()[0];
       const caps = track?.getCapabilities?.() as
-        | { focusMode?: string[]; exposureMode?: string[] }
+        | {
+            focusMode?: string[];
+            exposureMode?: string[];
+            pointsOfInterest?: unknown;
+          }
         | undefined;
       setCanLock(
         Boolean(
           caps?.focusMode?.includes('manual') ||
           caps?.exposureMode?.includes('manual'),
+        ),
+      );
+      // Tap-to-focus needs both a settable point of interest and a focus mode
+      // that acts on it. Support is rare (some Android Chrome) and absent on
+      // iOS Safari, where this stays false and the UI suppresses the gesture.
+      setCanFocusPoint(
+        Boolean(
+          caps &&
+          'pointsOfInterest' in caps &&
+          (caps.focusMode?.includes('single-shot') ||
+            caps.focusMode?.includes('manual') ||
+            caps.focusMode?.includes('continuous')),
         ),
       );
       setLocked(false);
@@ -158,6 +179,35 @@ export function useCamera(): UseCameraResult {
       setCanLock(false);
     }
   }, [canLock, locked]);
+
+  const focusAt = useCallback(
+    async (nx: number, ny: number, aspect: AspectRatio) => {
+      const video = videoRef.current;
+      const track = streamRef.current?.getVideoTracks()[0];
+      if (!video || !track || !canFocusPoint) return;
+      const poi = pointOfInterest(
+        nx,
+        ny,
+        video.videoWidth,
+        video.videoHeight,
+        aspect,
+      );
+      try {
+        await track.applyConstraints({
+          advanced: [
+            {
+              pointsOfInterest: [poi],
+              focusMode: 'single-shot',
+            } as MediaTrackConstraintSet,
+          ],
+        });
+      } catch {
+        // Reported as supported but rejected the constraint; stop offering it.
+        setCanFocusPoint(false);
+      }
+    },
+    [canFocusPoint],
+  );
 
   const capture = useCallback(
     async (aspect: AspectRatio): Promise<CapturedFrame | null> => {
@@ -208,10 +258,12 @@ export function useCamera(): UseCameraResult {
     facing,
     canLock,
     locked,
+    canFocusPoint,
     start,
     stop,
     flip,
     toggleLock,
+    focusAt,
     capture,
   };
 }

@@ -15,6 +15,13 @@ async function createProject(page: Page, name: string) {
   await dialog.getByRole('button', { name: 'Create' }).click();
 }
 
+// The camera is gesture-gated (it never auto-starts, so iOS Safari prompts
+// reliably). Tap the idle "start camera" overlay before capturing; Playwright
+// auto-grants the fake media stream, so the live preview comes up immediately.
+async function startCamera(page: Page) {
+  await page.getByTestId('start-camera').click();
+}
+
 test.describe('Studio capture & playback', () => {
   test('creates a project, captures frames and plays them back', async ({
     page,
@@ -29,6 +36,7 @@ test.describe('Studio capture & playback', () => {
     await expect(page.getByTestId('frame-counter')).toContainText('No frames');
 
     // Capture three frames with the fake camera.
+    await startCamera(page);
     const shutter = page.getByRole('button', { name: 'Capture frame' });
     for (let i = 0; i < 3; i++) {
       await shutter.click();
@@ -50,9 +58,32 @@ test.describe('Studio capture & playback', () => {
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   });
 
+  test('reverses the playback order', async ({ page }) => {
+    await completeOnboarding(page);
+    await createProject(page, 'Reverse Test');
+    await startCamera(page);
+    const shutter = page.getByRole('button', { name: 'Capture frame' });
+    for (let i = 0; i < 3; i++) {
+      await shutter.click();
+      await expect(page.getByTestId('frame-counter')).toContainText(
+        `Frame ${i + 1} of ${i + 1}`,
+      );
+    }
+
+    await page.getByRole('tab', { name: 'Play' }).click();
+    // The current index sits on the last captured frame. Toggling reverse must
+    // map that same index to a different frame (the first captured one), so the
+    // displayed image's object-URL changes even though the counter stays "1/3".
+    const frame = page.getByTestId('playback-frame');
+    const forwardSrc = await frame.getAttribute('src');
+    await page.getByRole('button', { name: 'Reverse' }).click();
+    await expect(frame).not.toHaveAttribute('src', forwardSrc ?? '');
+  });
+
   test('opens the audio mixer and export sheet', async ({ page }) => {
     await completeOnboarding(page);
     await createProject(page, 'Sheets Test');
+    await startCamera(page);
     await page.getByRole('button', { name: 'Capture frame' }).click();
 
     await page.getByRole('button', { name: 'Audio mixer' }).click();
@@ -68,6 +99,7 @@ test.describe('Studio capture & playback', () => {
   test('persists projects across reloads', async ({ page }) => {
     await completeOnboarding(page);
     await createProject(page, 'Persistent Project');
+    await startCamera(page);
     await page.getByRole('button', { name: 'Capture frame' }).click();
     await page.getByRole('button', { name: 'Back to projects' }).click();
 

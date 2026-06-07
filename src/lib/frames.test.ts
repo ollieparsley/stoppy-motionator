@@ -3,6 +3,7 @@ import {
   appendFrame,
   clampIndex,
   moveFrame,
+  orderFrames,
   reindex,
   removeFrames,
 } from './frames';
@@ -85,5 +86,23 @@ describe('clampIndex', () => {
   });
   it('returns 0 for empty timelines', () => {
     expect(clampIndex(2, 0)).toBe(0);
+  });
+});
+
+describe('orderFrames', () => {
+  it('returns the same array reference when not reversed', () => {
+    const frames = makeFrames(3);
+    expect(orderFrames(frames, false)).toBe(frames);
+    expect(orderFrames(frames, undefined)).toBe(frames);
+  });
+  it('returns a back-to-front copy when reversed', () => {
+    const frames = makeFrames(3);
+    const reversed = orderFrames(frames, true);
+    expect(reversed.map((f) => f.id)).toEqual(['f2', 'f1', 'f0']);
+    // The input array must not be mutated.
+    expect(frames.map((f) => f.id)).toEqual(['f0', 'f1', 'f2']);
+  });
+  it('handles an empty timeline', () => {
+    expect(orderFrames([], true)).toEqual([]);
   });
 });

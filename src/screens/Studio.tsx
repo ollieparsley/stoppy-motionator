@@ -4,7 +4,6 @@ import { IconButton } from '../components/ui/IconButton';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { useStudioStore } from '../store/useStudioStore';
 import { useProjectsStore } from '../store/useProjectsStore';
-import { primeMicrophone } from '../features/audio/useMicrophone';
 import { CaptureView } from './studio/CaptureView';
 import { PlaybackView } from './studio/PlaybackView';
 import { AudioMixer } from './AudioMixer';
@@ -27,10 +26,11 @@ export function Studio() {
       void open(projectId).then(() => {
         if (active && !useStudioStore.getState().project) setNotFound(true);
       });
-      // Surface the mic permission prompt up front, alongside the camera (which
-      // the capture view requests on mount). Best-effort and decoupled, so a
-      // declined mic never affects the camera or capture flow (PRD §4.7).
-      void primeMicrophone();
+      // Note: we no longer prime the mic here. iOS Safari rejects a
+      // getUserMedia call that isn't tied to a user gesture, so a mount-time
+      // prime never prompts there — and a second getUserMedia can interrupt
+      // the live camera track. The mic now prompts lazily on the first Record
+      // tap (a gesture) instead (PRD §4.7).
     }
     return () => {
       active = false;

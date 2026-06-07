@@ -32,12 +32,36 @@ export function CaptureView() {
   const [selecting, setSelecting] = useState(false);
   const [capturing, setCapturing] = useState(false);
   const [onionOpen, setOnionOpen] = useState(false);
+  const [reticle, setReticle] = useState<{ x: number; y: number } | null>(null);
+  const reticleTimer = useRef<ReturnType<typeof setTimeout>>();
 
+  // Don't auto-start the camera: iOS Safari (notably as an installed PWA)
+  // ignores a getUserMedia call that isn't tied to a user gesture, so it never
+  // prompts and the preview stays black. The camera starts from a "Tap to start
+  // camera" tap instead (see the idle overlay below). Just release on unmount.
   useEffect(() => {
-    void camera.start();
     return () => camera.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    return () => clearTimeout(reticleTimer.current);
+  }, []);
+
+  // Tap the live preview to focus there, where the device supports it. Maps the
+  // tap into the video element's normalized space; useCamera remaps that into
+  // the camera's native frame. No-op (and no reticle) where unsupported.
+  const focusOnTap = (e: React.PointerEvent<HTMLElement>) => {
+    if (camera.status !== 'ready' || !camera.canFocusPoint || !project) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    void camera.focusAt(nx, ny, project.aspectRatio);
+    setReticle({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    clearTimeout(reticleTimer.current);
+    reticleTimer.current = setTimeout(() => setReticle(null), 800);
+  };
 
   if (!project) return null;
 
@@ -87,9 +111,20 @@ export function CaptureView() {
             playsInline
             muted
             autoPlay
+            onPointerDown={focusOnTap}
             className="h-full w-full object-cover"
             data-testid="camera-video"
           />
+
+          {/* Tap-to-focus reticle: a brief ring at the tapped point. */}
+          {reticle && (
+            <span
+              aria-hidden="true"
+              data-testid="focus-reticle"
+              className="pointer-events-none absolute h-16 w-16 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full border-2 border-white/90 shadow-[0_0_4px_rgba(0,0,0,0.6)]"
+              style={{ left: reticle.x, top: reticle.y }}
+            />
+          )}
 
           {/* Onion-skin overlay of the most recent frame(s). */}
           {onion.enabled &&
@@ -124,6 +159,21 @@ export function CaptureView() {
             </div>
           )}
 
+          {camera.status === 'idle' && (
+            <button
+              onClick={() => void camera.start()}
+              data-testid="start-camera"
+              className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 p-6 text-center text-white"
+            >
+              <Icon name="photo_camera" className="mb-2 text-5xl" />
+              <span className="text-base font-semibold">
+                Tap to start camera
+              </span>
+              <span className="mt-1 text-sm text-white/70">
+                We’ll ask for camera access.
+              </span>
+            </button>
+          )}
           {camera.status === 'unsupported' && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 p-6 text-center text-white">
               <Icon name="videocam_off" className="mb-2 text-4xl" />

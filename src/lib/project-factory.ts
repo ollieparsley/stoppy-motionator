@@ -29,6 +29,7 @@ export function createProject(
     gridEnabled: settings.defaultGridEnabled,
     onion: { ...DEFAULT_ONION },
     // Onion config is per-project; copy so projects don't share a reference.
+    reverse: false,
   };
 }
 

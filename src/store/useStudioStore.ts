@@ -57,6 +57,7 @@ interface StudioState {
   setPlaybackFps: (fps: number) => void;
 
   toggleGrid: () => void;
+  toggleReverse: () => void;
   setOnion: (patch: Partial<OnionConfig>) => void;
 
   toggleSelect: (id: string) => void;
@@ -256,6 +257,17 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       project: persistProject({
         ...project,
         gridEnabled: !project.gridEnabled,
+      }),
+    });
+  },
+
+  toggleReverse() {
+    const { project } = get();
+    if (!project) return;
+    set({
+      project: persistProject({
+        ...project,
+        reverse: !project.reverse,
       }),
     });
   },

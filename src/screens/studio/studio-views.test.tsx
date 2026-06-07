@@ -37,11 +37,16 @@ async function openProjectWithFrames(n: number) {
 beforeEach(resetStores);
 
 describe('CaptureView', () => {
-  it('shows the camera-unsupported overlay in jsdom', async () => {
+  it('gates the camera behind a tap, then shows unsupported in jsdom', async () => {
     await openProjectWithFrames(0);
     render(<CaptureView />);
-    expect(await screen.findByText(/camera unavailable/i)).toBeInTheDocument();
+    // The camera no longer auto-starts (iOS Safari needs a user gesture); the
+    // idle gate is shown until the user taps it.
     expect(screen.getByTestId('frame-counter')).toHaveTextContent('No frames');
+    const start = await screen.findByTestId('start-camera');
+    await userEvent.click(start);
+    // jsdom has no getUserMedia, so starting resolves to the unsupported state.
+    expect(await screen.findByText(/camera unavailable/i)).toBeInTheDocument();
   });
 
   it('toggles the grid overlay', async () => {
